@@ -2,15 +2,15 @@
 Version 0.1.0 | Proposed | 2026-12-11
 
 ## Entry and milestone gates
-Use BACKLOG.md for task dependencies; AGENTS.md and the relevant specifications for behavior. All milestone statuses are pending. A milestone is verified only when its required task evidence is recorded. No runtime, dataset or model has been verified in this planning phase.
+Use BACKLOG.md for task dependencies; AGENTS.md and the relevant specifications for behavior. A milestone is verified only when its required task evidence is recorded. No implementation milestone, runtime, dataset or model is verified by this documentation reconciliation.
 
 | Gate | Exit evidence |
 |---|---|
-| M00 | Read-only audit report, source paths, conflicts and blocked tasks; owner-approved contract updates as needed |
-| M01 | Reproducible local build, database migration, authentication and CI evidence |
-| M02 | Approved dataset provenance and schema or explicit benchmark blocker; deterministic synthetic fixtures |
-| M03 | Working authenticated import, inventory and waste ledger with transaction tests |
-| M04 | Honest baseline comparison and persisted forecasts; no leakage |
+| M00 | NW-000 audit and NW-000R cross-document reconciliation approved; NW-001 bootstrap criteria recorded |
+| M01 | Enter with NW-000R complete and tooling compatibility verified for the owner-approved stack. Exit with reproducible local build, database migration, authenticated session and CI evidence. Competition compliance is an external gate. |
+| M02 | NW-005 remains an explicit blocked public-benchmark gate until rights and profiling are verified; NW-006 independently produces deterministic synthetic inputs without public data. |
+| M03 | NW-007R master-data identity and supplier lifecycle decisions are owner-approved. NW-007 establishes authenticated master data with migration, provenance and location-isolation tests; NW-008+ deliver imports, inventory and waste ledger. |
+| M04 | Separate synthetic forecast validation from the NW-005-gated public benchmark. Synthetic-path models remain provisional; select the applicable model on the public benchmark, integrate it, and rerun affected downstream evaluations before NW-022. |
 | M05 | Tested expiry projection and feasible constrained procurement |
 | M06 | Human-only approval and bounded real agent tools; negative cases pass |
 | M07 | Real API-backed operator workflow and accessible UI |
@@ -28,6 +28,8 @@ Execute NW-000 only. Do not write application code, install dependencies, scaffo
 Inspect the working tree, existing instructions and document inventory. Compare PRD functional requirements and business invariants against data/AI/evaluation, system/API, UI and engineering contracts. Identify exact source paths and sections for missing requirements, incompatible assumptions, endpoints, permissions, units, data provenance and evaluation gates. Verify the original competition brief if present; otherwise report it missing. Distinguish confirmed facts from draft decisions.
 Return: document inventory, conflicts with evidence and severity, minimal proposed resolutions, owner decisions required, blocked task IDs and independently executable tasks, and readiness recommendation for NW-001. Do not invent missing evidence or claim tests ran. Stop after the audit report.
 ```
+
+NW-000R follows the read-only NW-000 audit. It may update only the specifications needed to reconcile their contracts. Record owner-approved choices, keep competition compliance and dataset permissions as external gates, then proceed to NW-001 when technical prerequisites are verified.
 
 ## Subsequent task prompt template
 
