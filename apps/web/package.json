@@ -1,0 +1,43 @@
+{
+  "name": "nirwaste-web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
+    "format:check": "prettier --check app components features lib tests",
+    "test:smoke": "node --test tests/smoke.test.mjs"
+  },
+  "dependencies": {
+    "@phosphor-icons/react": "2.1.10",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.5",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "eslint": "10.16.0",
+    "eslint-config-next": "16.5.1",
+    "prettier": "3.10.2",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3"
+  },
+  "packageManager": "bun@1.4.5",
+  "ignoreScripts": [
+    "sharp",
+    "unrs-resolver"
+  ],
+  "trustedDependencies": [
+    "sharp",
+    "unrs-resolver"
+  ],
+  "engines": {
+    "node": ">=24.0.0 <25"
+  }
+}

@@ -1,0 +1,52 @@
+:root {
+  /* Material */
+  --canvas: #f3efe3;
+  --paper: #fcfaf4;
+  --wash: #e9e6d4;
+  --leaf-wash: #dfe8d3;
+  --rule: #d9d3c0;
+  --rule-control: #858169;
+
+  /* Brand and text */
+  --ink: #1d231e;
+  --ink-muted: #50584f;
+  --forest: #14532d;
+  --forest-hover: #0e4122;
+  --forest-deep: #10301f;
+  --on-deep: #f3efe3;
+  --on-deep-muted: #b9c7b4;
+  --harvest: #c3cf7a;
+
+  /* Data and operational meaning */
+  --series-history: #14532d;
+  --series-forecast: #7a7a1c;
+  --terracotta: #a23e1c;
+  --terracotta-wash: #f5e0d3;
+  --amber: #7d5200;
+  --amber-wash: #f6e8c3;
+  --focus: #14532d;
+
+  /* Type */
+  --font-ui: var(--font-manrope), system-ui, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --text-caption: 0.78rem;
+  --text-label: 0.84rem;
+  --text-table: 0.875rem;
+  --text-body: 0.94rem;
+  --text-section: 1.125rem;
+  --text-title: 1.625rem;
+  --text-figure: 2.125rem;
+  --text-lede: clamp(1.5rem, 2.3vw, 2.125rem);
+  --text-display: clamp(2.5rem, 4.9vw, 4.75rem);
+
+  /* Shape: --cut repeats the two opposite rounded corners of the logo mark. */
+  --radius-control: 3px;
+  --radius-sheet: 4px;
+  --cut: 0 28px 0 28px;
+
+  /* Diagonal of the logo mark. Marks projected or unusable quantities only. */
+  --hatch-angle: 35deg;
+
+  --sidebar-width: 236px;
+  --gutter: clamp(16px, 2.8vw, 40px);
+}
