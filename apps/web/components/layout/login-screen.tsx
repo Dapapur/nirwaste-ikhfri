@@ -17,39 +17,35 @@ export function LoginScreen({
   const [visible, setVisible] = useState(false);
   return (
     <main className="login">
-      <div className="login-scene">
-        <div className="login-frame">
+      <div className="login-scene" aria-hidden="true">
+        <Image
+          className="login-backdrop"
+          src="/photography/login-harvest.jpg"
+          alt=""
+          fill
+          sizes="100vw"
+          preload
+          fetchPriority="high"
+        />
+      </div>
+      <section className="login-card" aria-labelledby="login-title">
+        <div className="login-brand">
           <Image
-            src="/photography/login-produce.webp"
-            alt=""
-            fill
-            sizes="(max-width: 640px) 99vh, max(100vw, 150vh)"
-            preload
-            fetchPriority="high"
+            className="login-logo"
+            src="/logo/nirwaste-lockup-white.svg"
+            alt="NIRWASTE"
+            width={160}
+            height={24}
+            loading="eager"
           />
         </div>
-      </div>
-      <Image
-        className="login-logo"
-        src="/logo/nirwaste-lockup-white.svg"
-        alt="NIRWASTE"
-        width={172}
-        height={26}
-        loading="eager"
-      />
-      <p className="login-statement">
-        <span>Buat setiap </span>
-        <span>Komoditas </span>
-        <span>berarti.</span>
-      </p>
-      <section className="login-desk" aria-labelledby="login-title">
+        <div className="login-heading">
+          <h1 id="login-title">Masuk ke ruang kerja</h1>
+          <p className="login-subtitle">
+            Akun dibuat oleh administrator lokasi Anda.
+          </p>
+        </div>
         <form className="login-form" onSubmit={(event) => void login(event)}>
-          <div className="login-heading">
-            <h1 id="login-title">Masuk ke ruang kerja</h1>
-            <p className="muted small">
-              Akun dibuat oleh administrator lokasi Anda.
-            </p>
-          </div>
           <FormField label="Email">
             <input
               name="email"
