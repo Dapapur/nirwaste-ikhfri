@@ -191,60 +191,6 @@
   color: #ffe8e6;
 }
 
-.demo-access {
-  --control: 40px;
-  margin-top: 22px;
-  padding-top: 12px;
-  border-top: 1px solid var(--login-border);
-  font-size: var(--text-label);
-  color: #fff;
-}
-
-.demo-access > summary {
-  color: var(--login-text-muted);
-}
-
-.demo-access > summary:hover {
-  color: #fff;
-}
-
-.demo-access dl {
-  display: grid;
-  gap: 12px;
-  padding: 4px 0 4px;
-}
-
-.demo-access dl > div {
-  display: grid;
-  gap: 6px;
-  padding: 10px 12px;
-  border: 1px solid var(--login-border);
-  border-radius: 10px;
-  background: var(--login-input-bg);
-}
-
-.demo-access dt {
-  font-weight: 600;
-  color: #fff;
-}
-
-.demo-access dt span {
-  display: block;
-  font-weight: 400;
-  color: var(--login-text-muted);
-}
-
-.demo-access dd {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 12px;
-}
-
-.demo-access dd code {
-  color: #fff;
-  font-size: var(--text-caption);
-}
-
 /* Phones: comfortable spacing and soft scrim where produce sits closer to the card. */
 @media (max-width: 520px) {
   .login {

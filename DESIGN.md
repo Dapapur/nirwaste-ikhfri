@@ -454,10 +454,9 @@ Implemented composition:
   white text.
 - The card rises into place once (`0.36s`), unless `prefers-reduced-motion`
   is set.
-- Demo access appears at the foot of the card as a quiet stacked
-  disclosure, only where the guarded configuration enables it.
-- The previous billboard statement ("Buat setiap Komoditas berarti.") and
-  bottom desk layout were removed.
+- The previous billboard statement ("Buat setiap Komoditas berarti."),
+  bottom desk layout, and local demo-account disclosure dropdown were
+  removed.
 
 Do not add further marketing copy.
 
@@ -472,13 +471,9 @@ Preserve:
 - Loading feedback
 - Error messages
 - Authentication security
-- Existing demo access behavior
 - Operator and viewer access
 
-Demo credentials may only be displayed when existing guarded
-demo configuration explicitly permits them.
-
-Never expose production credentials.
+Never expose demo or production credentials in the login UI.
 
 Do not implement public registration or unsupported
 password-recovery flows.

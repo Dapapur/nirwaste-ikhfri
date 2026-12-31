@@ -6,13 +6,7 @@ import { EyeIcon, EyeSlashIcon } from "@phosphor-icons/react";
 import { ErrorNotice, FormField } from "@/components/shared/forms";
 import { useWorkspace } from "@/features/workspace/provider";
 
-export type DemoPasswords = { operator: string; viewer: string };
-
-export function LoginScreen({
-  demoPasswords,
-}: {
-  demoPasswords?: DemoPasswords;
-}) {
+export function LoginScreen() {
   const { login, loginError, busy } = useWorkspace();
   const [visible, setVisible] = useState(false);
   return (
@@ -89,31 +83,6 @@ export function LoginScreen({
             <ErrorNotice error={loginError} />
           </div>
         </form>
-        {demoPasswords && (
-          <details className="demo-access disclosure">
-            <summary>Akun demo lokal</summary>
-            <dl>
-              <div>
-                <dt>
-                  Operator<span>Kelola data dan putuskan proposal</span>
-                </dt>
-                <dd>
-                  <code>demo@nirwaste.com</code>
-                  <code>{demoPasswords.operator}</code>
-                </dd>
-              </div>
-              <div>
-                <dt>
-                  Viewer<span>Lihat data dan bukti</span>
-                </dt>
-                <dd>
-                  <code>viewer@nirwaste.com</code>
-                  <code>{demoPasswords.viewer}</code>
-                </dd>
-              </div>
-            </dl>
-          </details>
-        )}
       </section>
     </main>
   );
