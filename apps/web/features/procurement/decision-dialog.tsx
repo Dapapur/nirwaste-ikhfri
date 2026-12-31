@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Dialog } from "@/components/shared/dialog";
 import { FormField } from "@/components/shared/forms";
+import { IngredientName } from "@/components/shared/ingredient";
 import type { Plan } from "@/features/analysis/types";
 import { money, quantity } from "@/lib/format";
 
@@ -39,12 +40,12 @@ export function DecisionDialog({
         }}
       >
         {plan && (
-          <ul className="plain-list">
+          <ul className="rows">
             {plan.lines
               .filter((line) => Number(line.quantity ?? 0) > 0)
               .map((line) => (
                 <li key={line.item_id}>
-                  <span>{itemName(line.item_id)}</span>
+                  <IngredientName name={itemName(line.item_id)} />
                   <strong>
                     {quantity(line.quantity, line.unit)}
                     <small>{money(line.cost_idr)}</small>

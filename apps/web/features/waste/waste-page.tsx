@@ -1,15 +1,18 @@
+import { useState } from "react";
+import { PageHeader } from "@/components/layout/page-header";
 import { DataTable, num } from "@/components/shared/data-table";
 import { Empty, FormField, QuantityInput } from "@/components/shared/forms";
 import { Status } from "@/components/shared/status";
 import { ShelfLife } from "@/components/shared/stock";
 import {
-  ItemSelect,
+  ItemPicker,
   SourceSelect,
   UnitSelect,
 } from "@/features/master-data/selectors";
 import type { WasteProps } from "@/features/workspace/types";
+import { isKnown, isPositive } from "@/features/metrics/metrics";
+import { RecordedWaste } from "@/features/waste/recorded-waste";
 import { formatDate, newId, quantity } from "@/lib/format";
-import { wasteSourceLabel } from "@/lib/labels";
 
 export function WastePage({
   base,
@@ -22,9 +25,13 @@ export function WastePage({
   setSelectedItem,
   busy,
   submit,
-  refresh,
   todayDate,
+  pageLoading,
 }: WasteProps) {
+  // Before the first load starts nothing is known, not even that it is missing.
+  const [asked, setAsked] = useState(pageLoading);
+  if (pageLoading && !asked) setAsked(true);
+  const [chosen, setChosen] = useState("");
   const selected = items.find((item) => item.item_id === selectedItem);
   const recorded = metrics.filter(
     (metric) =>
@@ -33,102 +40,25 @@ export function WastePage({
   const physicalBatches = batches.filter(
     (batch) => Number(batch.physical_qty) > 0,
   );
+  // A batch that left the list, or another ingredient, clears the choice.
+  const batchId = physicalBatches.some((batch) => batch.batch_id === chosen)
+    ? chosen
+    : "";
   return (
     <>
-      <div className="filters">
-        <FormField label="Bahan" wide>
-          <ItemSelect
-            items={items}
-            value={selectedItem}
-            onChange={setSelectedItem}
-          />
-        </FormField>
-      </div>
-      <div className={`workspace ${canWrite ? "" : "single"}`}>
-        <div className="stack">
-          <section className="block">
-            <div className="section-head">
-              <h2>Tercatat hari ini</h2>
-              <p>Hanya pembuangan yang sudah dicatat, bukan proyeksi.</p>
-            </div>
-            {recorded.length ? (
-              <dl className="facts">
-                {recorded.map((metric, index) => (
-                  <div key={index}>
-                    <dt>{wasteSourceLabel(metric.provenance)}</dt>
-                    <dd className="budget-figure">
-                      {quantity(metric.value, metric.unit)}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            ) : (
-              <Empty>
-                Belum ada pembuangan {selected?.name} yang dicatat hari ini.
-              </Empty>
-            )}
-          </section>
-          <section className="sheet">
-            <div className="section-head">
-              <h2>Batch dengan sisa fisik</h2>
-            </div>
-            {physicalBatches.length ? (
-              <DataTable
-                wide
-                caption={`Batch ${selected?.name ?? ""} dengan sisa fisik`}
-                headers={[
-                  "Batas pakai",
-                  "Kelayakan",
-                  num("Fisik"),
-                  num("Layak pakai"),
-                  "Batch",
-                ]}
-              >
-                {physicalBatches.map((batch) => (
-                  <tr key={batch.batch_id}>
-                    <td>
-                      <ShelfLife
-                        received={batch.received_on}
-                        expiry={batch.expiry_on}
-                        today={todayDate}
-                      />
-                    </td>
-                    <td>
-                      <Status
-                        value={
-                          batch.expiry_on !== null &&
-                          batch.expiry_on <= todayDate
-                            ? "expired"
-                            : batch.eligibility
-                        }
-                      />
-                    </td>
-                    <td className="num">
-                      <strong>
-                        {quantity(batch.physical_qty, batch.unit)}
-                      </strong>
-                    </td>
-                    <td className="num">
-                      {quantity(batch.usable_qty, batch.unit)}
-                    </td>
-                    <td>
-                      <code title={batch.batch_id}>
-                        {batch.batch_id.slice(0, 8)}
-                      </code>
-                    </td>
-                  </tr>
-                ))}
-              </DataTable>
-            ) : (
-              <Empty>Tidak ada batch dengan sisa fisik untuk bahan ini.</Empty>
-            )}
-          </section>
-        </div>
+      <PageHeader title="Limbah">
+        <ItemPicker
+          items={items}
+          value={selectedItem}
+          onChange={setSelectedItem}
+        />
+      </PageHeader>
+      <div className={`band-pair waste-desk ${canWrite ? "" : "single"}`}>
         {canWrite && (
-          <aside className="sheet">
+          <section className="waste-form">
             <h2>Catat pembuangan</h2>
             <form
-              className="form-stack entry-form"
+              className="form-stack"
               onSubmit={(event) =>
                 void submit(
                   event,
@@ -146,12 +76,17 @@ export function WastePage({
                     measurement_kind: data.get("measurement_kind"),
                   }),
                   "Pembuangan tercatat dan stok fisik diperbarui.",
-                  refresh,
+                  async () => setChosen(""),
                 )
               }
             >
               <FormField label="Batch">
-                <select name="batch_id" required defaultValue="">
+                <select
+                  name="batch_id"
+                  required
+                  value={batchId}
+                  onChange={(event) => setChosen(event.target.value)}
+                >
                   <option value="" disabled>
                     Pilih batch
                   </option>
@@ -201,8 +136,98 @@ export function WastePage({
                 {busy ? "Menyimpan…" : "Catat pembuangan"}
               </button>
             </form>
-          </aside>
+          </section>
         )}
+        <div className="waste-evidence">
+          <section>
+            <div className="section-head">
+              <div>
+                <h2>Tercatat hari ini</h2>
+                <p>Hanya pembuangan yang sudah dicatat, bukan proyeksi.</p>
+              </div>
+            </div>
+            {recorded.some(isPositive) ? (
+              <RecordedWaste
+                name={selected?.name ?? "bahan"}
+                metrics={recorded}
+              />
+            ) : pageLoading ? (
+              <p className="muted" role="status">
+                Memuat catatan limbah…
+              </p>
+            ) : !asked ? null : (
+              <Empty>
+                {recorded.some(isKnown)
+                  ? `Belum ada pembuangan ${selected?.name ?? "bahan"} yang dicatat hari ini.`
+                  : "Data limbah tidak tersedia."}
+              </Empty>
+            )}
+          </section>
+          <section>
+            <div className="section-head">
+              <h2>Batch dengan sisa fisik</h2>
+            </div>
+            {physicalBatches.length ? (
+              <DataTable
+                caption={`Batch ${selected?.name ?? ""} dengan sisa fisik`}
+                headers={[
+                  "Batas pakai",
+                  num("Fisik"),
+                  num("Layak pakai"),
+                  "Kelayakan",
+                  "Batch",
+                ]}
+              >
+                {physicalBatches.map((batch) => (
+                  <tr
+                    key={batch.batch_id}
+                    aria-selected={canWrite && batch.batch_id === batchId}
+                  >
+                    <td>
+                      <ShelfLife expiry={batch.expiry_on} today={todayDate} />
+                    </td>
+                    <td className="num">
+                      <strong>
+                        {quantity(batch.physical_qty, batch.unit)}
+                      </strong>
+                    </td>
+                    <td className="num">
+                      {quantity(batch.usable_qty, batch.unit)}
+                    </td>
+                    <td>
+                      <Status
+                        value={
+                          batch.expiry_on !== null &&
+                          batch.expiry_on <= todayDate
+                            ? "expired"
+                            : batch.eligibility
+                        }
+                      />
+                    </td>
+                    <td className="nowrap">
+                      {canWrite ? (
+                        <button
+                          type="button"
+                          className="link-button"
+                          title={batch.batch_id}
+                          onClick={() => setChosen(batch.batch_id)}
+                        >
+                          Pilih {batch.batch_id.slice(0, 8)}
+                        </button>
+                      ) : (
+                        <code title={batch.batch_id}>
+                          {batch.batch_id.slice(0, 8)}
+                        </code>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </DataTable>
+            ) : (
+              <Empty>Tidak ada batch dengan sisa fisik untuk bahan ini.</Empty>
+            )}
+          </section>
+        </div>
       </div>
     </>
   );

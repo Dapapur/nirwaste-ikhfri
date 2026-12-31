@@ -5,18 +5,20 @@
 }
 html {
   min-width: 320px;
+  -webkit-font-smoothing: antialiased;
+  /* Keeps fractional advances, otherwise small text loses its word spaces. */
+  text-rendering: geometricPrecision;
 }
 body {
   margin: 0;
   background: var(--canvas);
   color: var(--ink);
-  font: 450 var(--text-body) / 1.55 var(--font-ui);
-  font-variant-numeric: tabular-nums;
+  font: 400 var(--text-body) / 1.5 var(--font-ui);
+  word-spacing: 0.045em;
 }
 h1,
 h2,
 h3,
-h4,
 p,
 dl,
 dd,
@@ -29,16 +31,23 @@ ul,
 ol {
   list-style: none;
 }
+h1 {
+  font: 600 var(--text-title) / 1.25 var(--font-ui);
+  letter-spacing: -0.018em;
+  word-spacing: 0.05em;
+  text-wrap: balance;
+}
 h2 {
   font-size: var(--text-section);
-  font-weight: 700;
-  line-height: 1.3;
-  letter-spacing: -0.012em;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
 }
 h3 {
   font-size: var(--text-body);
-  font-weight: 700;
-  line-height: 1.4;
+  font-weight: 600;
+  line-height: 1.35;
 }
 button,
 input,
@@ -46,6 +55,8 @@ select,
 textarea {
   font: inherit;
   color: inherit;
+  text-rendering: inherit;
+  word-spacing: inherit;
 }
 a {
   color: inherit;
@@ -62,18 +73,20 @@ input[type="radio"] {
 :disabled {
   cursor: not-allowed;
 }
-:focus-visible {
-  outline: 3px solid var(--focus);
+/* The calendar button inside a date field takes focus without matching
+   :focus-visible on the field itself. */
+:focus-visible,
+input[type="date"]:focus-within {
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 code {
   font-family: var(--font-ui);
-  font-size: 0.92em;
+  font-size: 0.95em;
   overflow-wrap: anywhere;
 }
 ::selection {
-  background: var(--harvest);
-  color: var(--ink);
+  background: var(--accent-tint);
 }
 .sr-only {
   position: absolute;
@@ -90,15 +103,26 @@ code {
 .small {
   font-size: var(--text-label);
 }
-.risk-text {
-  color: var(--terracotta);
-  font-weight: 650;
+.figure {
+  font: 600 var(--text-figure) / 1.2 var(--font-ui);
+  letter-spacing: -0.018em;
+}
+.projected-text {
+  color: var(--projected);
+  font-weight: 600;
+}
+.warning-text {
+  color: var(--warning);
+}
+.danger-text {
+  color: var(--danger);
+  font-weight: 600;
 }
 .text-link {
-  color: var(--forest);
-  font-weight: 650;
+  color: var(--link);
+  font-weight: 600;
+  text-decoration: underline 1px;
   text-underline-offset: 4px;
-  text-decoration-thickness: 1px;
 }
 .text-link:hover {
   text-decoration-thickness: 2px;

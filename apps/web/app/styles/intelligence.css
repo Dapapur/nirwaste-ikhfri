@@ -1,0 +1,711 @@
+/* Forecast: one bar for the next calculation, then the saved result */
+.analysis-bar {
+  display: flex;
+  gap: 10px;
+  min-width: 0;
+}
+.analysis-bar > .button {
+  flex: none;
+  height: auto;
+}
+.analysis-params {
+  display: flex;
+  min-width: 0;
+  border: 1px solid var(--rule-control);
+  border-radius: var(--radius-control);
+}
+.analysis-params > * + * {
+  border-left: 1px solid var(--rule);
+}
+.analysis-params > label,
+.scope > button {
+  position: relative;
+  display: grid;
+  align-content: center;
+  height: 50px;
+  padding: 0 12px;
+  border-radius: calc(var(--radius-control) - 1px);
+  text-align: left;
+}
+.analysis-params > label > span,
+.scope > button > span {
+  font-size: var(--text-caption);
+  line-height: 1.35;
+  color: var(--ink-muted);
+}
+.analysis-params > label > :is(input, select) {
+  min-height: 0;
+  padding-block: 0;
+  padding-left: 0;
+  border: 0;
+  border-radius: 2px;
+  background-color: transparent;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.analysis-params > label > input {
+  width: 132px;
+  padding-right: 0;
+}
+.analysis-params > label > select {
+  width: 86px;
+  padding-right: 22px;
+  background-position: right 2px center;
+}
+.scope {
+  position: relative;
+}
+.scope > button {
+  width: 100%;
+  min-width: 146px;
+  padding-right: 34px;
+  border: 0;
+  background: none;
+}
+.scope > button > strong {
+  font-size: var(--text-table);
+  font-weight: 600;
+  line-height: 1.5;
+}
+.scope > button > svg {
+  position: absolute;
+  right: 13px;
+  bottom: 11px;
+}
+.scope > button:hover:enabled {
+  background: var(--mist);
+}
+.scope-list:not([hidden]) {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 11;
+  display: grid;
+  min-width: 230px;
+  max-height: min(380px, 60vh);
+  margin: 0;
+  padding: 8px;
+  overflow-y: auto;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-panel);
+  background: var(--paper);
+  box-shadow: var(--shadow-overlay);
+}
+.scope-list label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: var(--radius-control);
+  font-size: var(--text-table);
+}
+.scope-list label:hover {
+  background: var(--mist);
+}
+.scope-list input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.scope-list p {
+  padding: 6px 10px;
+  font-size: var(--text-label);
+  color: var(--warning);
+}
+
+/* The analysed ingredients: name and leading condition, sized to content. */
+.result-nav {
+  margin-inline: var(--gutter);
+  border-bottom: 1px solid var(--rule);
+}
+.result-nav > p {
+  font-size: var(--text-label);
+  color: var(--ink-muted);
+}
+.ingredient-nav {
+  display: flex;
+  gap: 4px 28px;
+  margin-top: 4px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.ingredient-nav button {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 10px;
+  min-height: 60px;
+  padding: 6px 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  text-align: left;
+}
+.ingredient-nav button:hover {
+  border-color: var(--rule-control);
+}
+.ingredient-nav button[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+.ingredient-nav button:focus-visible {
+  outline-offset: -3px;
+}
+.ingredient-nav strong {
+  display: block;
+  font-size: var(--text-table);
+  font-weight: 500;
+  line-height: 1.4;
+}
+.ingredient-nav [aria-pressed="true"] strong {
+  font-weight: 600;
+}
+.ingredient-nav small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--text-caption);
+  line-height: 1.4;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+.ingredient-nav .projected {
+  color: var(--projected);
+}
+.ingredient-nav .attention {
+  color: var(--warning);
+}
+
+/* Analysis on the left, its reading on the right. Every row shares the split. */
+.analysis-split {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
+  gap: 32px 40px;
+  align-items: start;
+}
+.result-nav + .analysis-split {
+  padding-top: 28px;
+}
+.analysis-split .section-head {
+  margin-bottom: 12px;
+}
+.analysis-split .disclosure {
+  margin-top: 8px;
+}
+.risk-rail {
+  align-self: stretch;
+  padding-left: 32px;
+  border-left: 1px solid var(--rule);
+}
+.risk-rail h2 + .small {
+  margin-top: 2px;
+}
+.measures {
+  display: grid;
+  gap: 18px;
+  margin: 22px 0 14px;
+}
+.measures dt {
+  font-size: var(--text-label);
+  color: var(--ink-secondary);
+}
+.measures dd {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+.measures .unmet dd {
+  font-size: 1.375rem;
+}
+.measures .projected dd {
+  font-size: 2.25rem;
+  line-height: 1.2;
+  letter-spacing: -0.022em;
+}
+.measures .projected .some {
+  color: var(--projected);
+}
+.measures .unmet .some {
+  color: var(--warning);
+}
+.measures div > .absent {
+  font-size: var(--text-section);
+  line-height: 1.5;
+  letter-spacing: 0;
+  color: var(--ink-muted);
+}
+.measures .status {
+  margin-top: 8px;
+  letter-spacing: 0;
+}
+.analysis-split .chart + .notice {
+  margin-top: 12px;
+}
+.risk-rail .rows {
+  font-size: var(--text-table);
+}
+.risk-rail .rows > div {
+  padding-block: 7px;
+}
+.risk-rail .rows > div:last-child {
+  border-bottom: 0;
+}
+
+.fulfilment {
+  min-width: 0;
+  margin: 0;
+}
+.analysis-split > :is(.fulfilment, .recorded) {
+  /* Lines up with the text beside the rail's rule. */
+  padding-left: 33px;
+}
+.fulfilment figcaption {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 12px;
+  font-size: var(--text-label);
+}
+/* A month of days scrolls here instead of stretching the page. */
+.fulfilment ol {
+  display: grid;
+  max-height: 392px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.fulfilment ol > li {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) minmax(62px, auto);
+  align-items: center;
+  gap: 10px;
+  min-height: 28px;
+  font-size: var(--text-label);
+}
+.fulfilment ol > li > span:first-child {
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+.fulfilment ol > li > strong {
+  font-weight: 600;
+  text-align: right;
+}
+.fulfilment ol > li.read {
+  border-radius: 4px;
+  background: var(--selected);
+}
+.fulfilment .meter {
+  --meter: 12px;
+  background: none;
+}
+.risk-rail .meter {
+  margin-top: 6px;
+}
+
+.basis {
+  display: grid;
+  gap: 16px;
+}
+.basis .facts dd {
+  font-size: var(--text-table);
+}
+.basis > :is(.facts, .notes) {
+  margin: 0;
+}
+.provisional {
+  display: flex;
+  gap: 8px;
+  max-width: 82ch;
+  font-size: var(--text-table);
+}
+.provisional svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--ink-secondary);
+}
+.recorded h3 {
+  margin-bottom: 6px;
+}
+.recorded .rows {
+  font-size: var(--text-table);
+}
+.recorded .rows > li {
+  padding-block: 7px;
+}
+.recorded .rows > li:last-child {
+  border-bottom: 0;
+}
+
+/* Procurement: the evidence reads as a document, the decision stays in reach */
+.proposal-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-bottom: 6px;
+}
+.proposal-bar > .link-button {
+  flex: none;
+}
+.proposal-strip {
+  display: flex;
+  min-width: 0;
+  gap: 8px;
+  padding-bottom: 6px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.proposal-strip button {
+  display: grid;
+  gap: 2px;
+  flex: none;
+  min-height: 52px;
+  padding: 7px 14px;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-control);
+  background: none;
+  text-align: left;
+}
+.proposal-strip button:hover {
+  border-color: var(--ink);
+}
+.proposal-strip button[aria-current="true"] {
+  border-color: var(--accent);
+  background: var(--selected);
+}
+.proposal-strip small {
+  font-size: var(--text-caption);
+  color: var(--ink-muted);
+}
+.review {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 28px;
+  align-items: start;
+}
+.review > article {
+  min-width: 0;
+}
+.decision-rail {
+  position: sticky;
+  top: 16px;
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-panel);
+}
+.decision-rail p {
+  font-size: var(--text-table);
+}
+.decision-rail .facts dt {
+  color: var(--ink-secondary);
+}
+.decision-rail dd {
+  overflow-wrap: anywhere;
+}
+.decision-rail .actions {
+  display: grid;
+}
+.supplier-cell {
+  min-width: 150px;
+}
+@media (min-width: 1181px) and (max-width: 1400px) {
+  .review {
+    grid-template-columns: minmax(0, 1fr) 280px;
+    gap: 24px;
+  }
+  .review .table-wrap.wide table {
+    min-width: 0;
+  }
+  .review .table-wrap :is(th, td) {
+    padding-right: 10px;
+  }
+  .review .table-wrap tr > :last-child {
+    padding-right: 0;
+  }
+}
+.compose {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(270px, 300px);
+  gap: 28px;
+  align-items: start;
+}
+.compose > aside {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-panel);
+}
+.compose .toolbar {
+  margin-top: 8px;
+}
+.constraint-table select {
+  min-width: 88px;
+}
+.constraint-table input {
+  min-width: 112px;
+}
+.constraint-table tbody td {
+  padding-block: 8px;
+}
+
+/* Assistant: a command desk above a record of what the tools returned */
+.command {
+  display: grid;
+  gap: 18px;
+}
+.command-box {
+  border: 1px solid var(--rule-control);
+  border-radius: var(--radius-panel);
+  background: var(--paper);
+}
+.command-box:focus-within {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
+}
+.command-box textarea {
+  display: block;
+  min-height: 92px;
+  padding: 12px 14px 6px;
+  border: 0;
+  border-radius: inherit;
+  outline: none;
+  background: none;
+  font: 400 1rem/1.5 var(--font-ui);
+}
+.command-box textarea:disabled {
+  color: var(--ink-secondary);
+}
+.command-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  padding: 6px 8px 8px 14px;
+}
+.prompts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+.limits {
+  display: grid;
+  grid-template-columns: minmax(230px, 300px) minmax(0, 1fr);
+  gap: 24px 48px;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+}
+.limits > .form-stack {
+  align-content: start;
+}
+.limits > legend {
+  float: left;
+  grid-column: 1 / -1;
+  font-size: var(--text-section);
+}
+.tool-index {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 40px;
+  margin-top: 16px;
+}
+.tool-index li {
+  display: flex;
+  gap: 14px;
+  padding: 10px 0;
+  font-weight: 600;
+}
+.tool-index svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--link);
+}
+.tool-index small {
+  display: block;
+  font-size: var(--text-label);
+  font-weight: 400;
+  color: var(--ink-secondary);
+}
+.outcome {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+  gap: 24px 48px;
+  align-items: start;
+}
+.outcome.single {
+  grid-template-columns: minmax(0, 1fr);
+}
+.outcome h2 {
+  font-size: 1.25rem;
+}
+.outcome .source {
+  margin: 14px 0 4px;
+  font-size: var(--text-label);
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+.outcome .narrative {
+  max-width: 68ch;
+  font-size: 1rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.outcome .notice {
+  margin-top: 16px;
+}
+.asked {
+  max-width: 76ch;
+  margin-bottom: 20px;
+  color: var(--ink-secondary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.asked strong {
+  display: block;
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+.handoff {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-panel);
+}
+.handoff strong {
+  line-height: 1.3;
+}
+.handoff p {
+  font-size: var(--text-label);
+  color: var(--ink-secondary);
+}
+.steps li {
+  border-top: 1px solid var(--rule);
+}
+.steps li:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+.steps > li > details > summary {
+  min-height: 46px;
+}
+.steps > li > details > summary:hover {
+  background: var(--mist);
+}
+.steps > li > details > summary .status {
+  margin-left: auto;
+}
+.steps > li > details > div {
+  padding: 6px 0 22px;
+}
+
+@media (max-width: 1180px) {
+  .analysis-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .risk-rail {
+    padding: 24px 0 0;
+    border-width: 1px 0 0;
+    border-style: solid;
+    border-color: var(--rule);
+  }
+  .analysis-split > :is(.fulfilment, .recorded) {
+    padding-left: 0;
+  }
+  .measures {
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 18px 28px;
+  }
+  .fulfilment {
+    max-width: 560px;
+  }
+  .review,
+  .compose {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .decision-rail {
+    position: static;
+  }
+}
+@media (max-width: 860px) {
+  .limits,
+  .outcome {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tool-index {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .page-head > .analysis-bar {
+    display: grid;
+    flex: 1 1 100%;
+  }
+  .analysis-bar > .button {
+    min-height: 48px;
+  }
+  .analysis-params {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  }
+  .analysis-params > label > :is(input, select) {
+    width: 100%;
+  }
+  .analysis-params > .scope {
+    grid-column: 1 / -1;
+    border-width: 1px 0 0;
+    border-top: 1px solid var(--rule);
+  }
+  .scope-list:not([hidden]) {
+    left: 0;
+  }
+  .scope-list label {
+    min-height: 44px;
+  }
+  .measures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .measures > .projected {
+    grid-column: 1 / -1;
+  }
+  .proposal-bar {
+    flex-wrap: wrap;
+    gap: 0 24px;
+  }
+  .proposal-strip {
+    flex: 1 1 100%;
+  }
+}
+@media (max-width: 480px) {
+  .tool-index {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .command-foot {
+    padding: 8px 12px 12px;
+  }
+  .command-foot > .button {
+    width: 100%;
+  }
+  .command-box textarea {
+    padding: 12px 12px 6px;
+  }
+}
+/* Tablet: too narrow for the split, wide enough to pair the small lists. */
+@media (min-width: 641px) and (max-width: 1180px) {
+  .analysis-split:has(> .basis) {
+    grid-template-columns: minmax(0, 1fr) 240px;
+  }
+  .risk-rail .rows {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 0 28px;
+  }
+  .risk-rail .rows > div {
+    display: block;
+    border-bottom: 0;
+  }
+  .risk-rail .rows dd {
+    text-align: left;
+  }
+}

@@ -23,6 +23,12 @@ export async function request<T>(
     ...init,
     credentials: "same-origin",
     cache: "no-store",
+  }).catch((error: unknown) => {
+    if (init.signal?.aborted) throw error;
+    // Stays a plain Error: callers treat a missing response as uncertain delivery.
+    throw new Error("Tidak dapat terhubung ke server. Periksa koneksi Anda.", {
+      cause: error,
+    });
   });
   if (response.status === 204) return undefined as T;
   const value: unknown = await response.json().catch(() => ({}));

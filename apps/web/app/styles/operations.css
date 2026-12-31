@@ -1,0 +1,936 @@
+.dismissible {
+  position: relative;
+}
+.dismissible .notice {
+  padding-right: 52px;
+}
+.dismissible .icon-button {
+  position: absolute;
+  top: 0;
+  right: 2px;
+  margin: 0;
+  color: var(--success);
+}
+
+/* Period and provenance for pages that read location metrics */
+.filter-bar {
+  display: flex;
+  height: calc(var(--control) + 4px);
+  border: 1px solid var(--rule-control);
+  border-radius: var(--radius-control);
+  font-size: var(--text-table);
+}
+.filter-bar > * + * {
+  border-left: 1px solid var(--rule);
+}
+.filter-period {
+  position: relative;
+}
+.filter-bar button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 100%;
+  padding: 0 14px;
+  border: 0;
+  border-radius: calc(var(--radius-control) - 1px);
+  background: none;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.filter-bar button svg {
+  flex: none;
+  color: var(--ink-secondary);
+}
+.filter-bar > select {
+  width: auto;
+  min-height: 0;
+  padding: 0 34px 0 14px;
+  border-width: 0 0 0 1px;
+  border-color: var(--rule);
+  border-radius: 0;
+  font-weight: 500;
+}
+.filter-bar > select:hover:enabled {
+  border-color: var(--rule);
+}
+.filter-bar > .filter-reload {
+  width: calc(var(--control) + 4px);
+  padding: 0;
+  border-left: 1px solid var(--rule);
+  border-radius: 0 calc(var(--radius-control) - 1px)
+    calc(var(--radius-control) - 1px) 0;
+}
+.filter-bar :is(button, select):hover:enabled {
+  background-color: var(--mist);
+}
+.filter-reload:disabled svg {
+  animation: turn 0.9s linear infinite;
+}
+@keyframes turn {
+  to {
+    rotate: 1turn;
+  }
+}
+.filter-popover:not([hidden]) {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: repeat(2, 150px);
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-panel);
+  background: var(--paper);
+  box-shadow: var(--shadow-overlay);
+}
+.summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px clamp(20px, 3vw, 44px);
+}
+.summary > div {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 2;
+  gap: 4px;
+}
+.summary dt {
+  font-size: var(--text-table);
+  color: var(--ink-secondary);
+}
+.summary dd {
+  display: grid;
+  align-content: end;
+  gap: 8px;
+}
+.summary strong {
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+.summary > div:first-child strong {
+  font-size: 2.25rem;
+  line-height: 1.1;
+}
+.summary strong.absent,
+.summary > div:first-child strong.absent {
+  font-size: var(--text-body);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--ink-muted);
+}
+.summary small {
+  font-size: var(--text-label);
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--ink-muted);
+}
+.summary strong small {
+  margin-left: 6px;
+}
+.demand-panel {
+  padding: 24px 24px 12px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-panel);
+}
+.demand-panel .chart-space {
+  min-height: 298px;
+}
+.demand-panel .chart-space:has(.empty) {
+  min-height: 0;
+}
+.demand-panel .disclosure > summary {
+  font-size: var(--text-table);
+  font-weight: 500;
+  color: var(--ink-secondary);
+}
+
+/* The only dark surface. It redefines the inks its contents already use.
+   Lime marks the plan: its icon and its share of the budget. */
+.procurement-panel {
+  --ink: #fff;
+  --ink-secondary: #bdd2c7;
+  --rule: rgb(255 255 255 / 16%);
+  --sunken: rgb(255 255 255 / 16%);
+  --accent: var(--lime);
+  --chart-plan: var(--chart-highlight);
+  --chart-track: rgb(255 255 255 / 16%);
+  --chart-surface: var(--forest);
+  --chart-read: #fff;
+  --link: #fff;
+  --focus: #fff;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 16px;
+  padding: 24px;
+  border-radius: var(--radius-panel);
+  background: var(--forest);
+  color: var(--ink);
+}
+.procurement-panel h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.procurement-panel h2 svg {
+  color: var(--lime);
+}
+.procurement-panel p {
+  font-size: var(--text-label);
+  color: var(--ink-secondary);
+}
+.procurement-panel .budget .figure {
+  display: block;
+  margin-top: 2px;
+  font-size: 2.25rem;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+.procurement-panel .budget-track {
+  --meter: 14px;
+  margin: 10px 0 6px;
+}
+.procurement-panel .budget .rows {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.procurement-panel .budget .rows > div {
+  display: block;
+  padding: 0;
+  border: 0;
+}
+.procurement-panel .budget .rows dt {
+  font-size: var(--text-caption);
+}
+.procurement-panel .budget .rows dd {
+  font-weight: 600;
+  text-align: left;
+}
+.procurement-panel .budget .rows > div + div :is(dt, dd) {
+  text-align: right;
+}
+.procurement-panel .budget + p {
+  margin-top: 10px;
+}
+.procurement-panel .disclosure {
+  margin-top: 6px;
+  font-size: var(--text-table);
+}
+.decision {
+  padding-top: 18px;
+  border-top: 1px solid var(--rule);
+}
+.procurement-panel .lead {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.012em;
+  color: var(--ink);
+}
+.procurement-panel .button {
+  justify-content: space-between;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 16px;
+  padding-inline: 18px;
+  background: #fff;
+  color: var(--forest);
+}
+.procurement-panel .button:hover {
+  background: #e9f0d6;
+}
+.order-list {
+  display: grid;
+  gap: 8px;
+  padding-bottom: 10px;
+}
+.order-list li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+.order-list strong {
+  font-weight: 600;
+}
+/* Overview: the location first, then what needs a person */
+.overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(300px, 30%, 420px);
+  gap: var(--section);
+  padding-top: 0;
+}
+.surface {
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-panel);
+}
+/* One share leads. The counts behind it sit on five equal columns. */
+.status-band {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  align-items: center;
+  gap: 24px 44px;
+  padding: 24px;
+  border-radius: var(--radius-panel);
+  background: var(--canvas);
+}
+.status-band h2 {
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.share {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 4.5rem;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+  color: var(--forest);
+}
+.share.urgent {
+  color: var(--danger);
+}
+.share i {
+  margin-left: 6px;
+  font-size: 2.25rem;
+  font-style: normal;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: var(--ink-muted);
+}
+.indicators dl {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 20px 10px;
+}
+.indicators dl > div {
+  display: flex;
+  flex-direction: column;
+}
+.indicators dt {
+  order: 1;
+  margin-top: 8px;
+  font-size: var(--text-label);
+  font-weight: 500;
+}
+.indicators dd {
+  line-height: 36px;
+  white-space: nowrap;
+  font-size: var(--text-label);
+  color: var(--ink-secondary);
+}
+.indicators .note {
+  order: 2;
+  line-height: 1.5;
+  font-size: var(--text-caption);
+  color: var(--ink-muted);
+}
+.indicators svg {
+  box-sizing: content-box;
+  display: inline-block;
+  margin-right: 10px;
+  vertical-align: top;
+  padding: 8px;
+  border-radius: var(--radius-control);
+  background: var(--rule);
+  color: var(--ink-muted);
+}
+.indicators .stock svg {
+  background: var(--accent-tint);
+  color: var(--accent);
+}
+.indicators .warning svg {
+  background: var(--warning-tint);
+  color: var(--warning);
+}
+.indicators .danger svg {
+  background: var(--danger-tint);
+  color: var(--danger);
+}
+.indicators strong {
+  margin-right: 2px;
+  font-size: 1.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.indicators p {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule-strong);
+  font-size: var(--text-label);
+  color: var(--ink-secondary);
+}
+.priorities li + li,
+.priorities .disclosure li,
+.stock-summary li + li,
+.waste-summary li + li {
+  border-top: 1px solid var(--rule);
+}
+.priorities h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  font-size: var(--text-table);
+  font-weight: 600;
+}
+.priorities h3 .go {
+  margin-left: auto;
+}
+.priorities .expiry h3 {
+  margin-top: 12px;
+}
+.priorities .shortage h3 {
+  margin-top: 16px;
+}
+.priorities li > a {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto 16px;
+  align-items: center;
+  column-gap: 14px;
+  min-height: 54px;
+  margin-inline: -12px;
+  padding: 7px 12px;
+  border-radius: var(--radius-control);
+  text-decoration: none;
+}
+/* Everything beside the name spans both lines, if there is a second one. */
+.priorities li > a:has(.also) > :is(.thumb, .amount, svg) {
+  grid-row: 1 / span 2;
+}
+.priorities li > a > svg {
+  grid-column: 4;
+}
+.priorities li > a > .amount {
+  grid-column: 3;
+}
+.priorities li > a > strong {
+  grid-area: 1 / 2;
+}
+.priorities .also {
+  grid-area: 2 / 2;
+}
+.priorities li > a:hover {
+  background: var(--mist);
+}
+.priorities li > a > svg {
+  color: var(--ink-muted);
+}
+.priorities .amount > * {
+  display: block;
+}
+.priorities :is(.also, .amount > span) {
+  font-size: var(--text-label);
+  color: var(--ink-secondary);
+}
+.priorities li strong {
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+.priorities .amount {
+  text-align: right;
+}
+.priorities .amount b {
+  font-weight: 600;
+}
+.priorities .expiry .amount b {
+  font-size: 1.375rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.go,
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-table);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  color: var(--link);
+}
+.more {
+  min-height: var(--control);
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.more:hover,
+.waste-summary > a:hover,
+a:hover > .go {
+  text-decoration: underline 1px;
+  text-underline-offset: 4px;
+}
+.priorities > p {
+  margin-top: 12px;
+  font-size: var(--text-table);
+  color: var(--ink-secondary);
+}
+.priorities .calm {
+  display: flex;
+  gap: 10px;
+}
+.stock-summary .section-head {
+  align-items: center;
+}
+.stock-summary li {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) minmax(0, 2fr) minmax(130px, 1fr);
+  align-items: center;
+  gap: 20px;
+  min-height: 48px;
+  font-size: var(--text-table);
+}
+.stock-summary li > a {
+  font-weight: 600;
+  text-decoration: none;
+}
+.stock-summary li > a:hover {
+  text-decoration: underline 1px;
+  text-underline-offset: 4px;
+}
+.stock-summary .amount {
+  grid-column: 3;
+  color: var(--ink-secondary);
+  text-align: right;
+}
+.stock-summary .amount strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+.waste-summary,
+.shelf-panel {
+  --chart-surface: var(--canvas);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 24px 24px 14px;
+  border-radius: var(--radius-panel);
+  background: var(--canvas);
+}
+.waste-summary {
+  align-self: start;
+}
+.waste-summary p {
+  font-size: var(--text-label);
+  color: var(--ink-secondary);
+}
+.waste-summary .none {
+  margin-block: 14px;
+  font-size: var(--text-body);
+  color: var(--ink);
+}
+.waste-summary ul {
+  margin-block: 10px;
+}
+.waste-summary li {
+  padding-block: 12px;
+}
+.waste-summary h3 {
+  font-size: var(--text-table);
+}
+.waste-summary > a {
+  display: inline-flex;
+  align-items: center;
+  align-self: start;
+  gap: 6px;
+  min-height: var(--control);
+  margin-top: auto;
+  font-size: var(--text-table);
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--link);
+}
+
+/* Inventory: one ingredient, its figures and demand beside its shelf life */
+.picker-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding-block: 16px 12px;
+}
+.picker-band .item-picker {
+  min-width: 0;
+}
+.picker-band .filter-bar {
+  margin-left: auto;
+}
+.picker-band .filter-popover {
+  right: 0;
+  left: auto;
+}
+.item-picker i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--clay);
+}
+.item-view {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(300px, 30%, 420px);
+  grid-template-rows: auto 1fr;
+  gap: var(--section);
+  align-items: start;
+}
+.item-view > .aside {
+  grid-area: 1 / 2 / span 2;
+  display: grid;
+  gap: 16px;
+}
+.item-view h2 {
+  font-size: var(--text-body);
+}
+.item-view .demand-panel h2 {
+  font-size: var(--text-section);
+}
+.shelf-panel .shelf-axis {
+  margin: 12px 0 6px;
+  font-size: var(--text-caption);
+  color: var(--ink-secondary);
+}
+.shelf-panel p {
+  margin-top: 8px;
+  font-size: var(--text-table);
+  color: var(--ink-secondary);
+}
+.shelf-panel .more {
+  align-self: start;
+  margin-top: 10px;
+}
+.item-facts {
+  padding-bottom: 14px;
+}
+.item-facts .rows {
+  margin-block: 8px;
+  font-size: var(--text-table);
+}
+.item-facts .rows > div:last-child {
+  border-bottom: 0;
+}
+.item-facts dd {
+  flex: none;
+  max-width: 62%;
+}
+.item-facts dd > span {
+  display: block;
+}
+.ledger-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.stock-ledger {
+  --inset: 24px;
+  margin-inline: var(--gutter);
+  padding: 24px 0 0;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-panel);
+}
+.stock-ledger .section-head,
+.stock-ledger .empty {
+  margin-inline: var(--inset);
+}
+/* Rows run to the edge of the surface, their contents keep its inset. */
+.stock-ledger tr > :first-child {
+  padding-left: var(--inset);
+}
+.stock-ledger tr > :last-child {
+  padding-right: var(--inset);
+}
+.stock-ledger thead th {
+  border-color: var(--rule);
+  font-weight: 500;
+}
+.stock-ledger tbody :is(th, td) {
+  padding-block: 9px;
+}
+.stock-ledger tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.stock-ledger .link-button {
+  color: var(--ink);
+  text-decoration-color: transparent;
+}
+.stock-ledger .link-button:hover {
+  text-decoration-color: currentcolor;
+}
+.stock-ledger .shelf-cell {
+  width: 38%;
+}
+
+.settings {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  gap: 28px 36px;
+  align-items: start;
+  padding-top: 20px;
+}
+.name-edit {
+  display: flex;
+  gap: 8px;
+  min-width: 230px;
+}
+@media (min-width: 1101px) {
+  .segments.stacked {
+    display: grid;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .segments.stacked label {
+    place-items: center start;
+    padding: 0 12px;
+  }
+  .segments.stacked label:hover {
+    background: var(--mist);
+  }
+  .segments.stacked label:has(:checked) {
+    background: var(--sunken);
+    box-shadow: none;
+  }
+}
+
+/* Demand: the series and its weekly pattern, then records beside the import */
+.series-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px 32px;
+  margin-bottom: 14px;
+}
+.series {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(290px, 340px);
+  gap: 28px 36px;
+}
+.series h3 {
+  margin-bottom: 8px;
+}
+.records {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(290px, 340px);
+  gap: 36px;
+  padding: 14px var(--gutter) 8px;
+}
+.records.single,
+.waste-desk.single {
+  grid-template-columns: minmax(0, 1fr);
+}
+.records > section {
+  min-width: 0;
+}
+.import-desk,
+.waste-form {
+  align-self: start;
+  padding: 18px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-panel);
+}
+.import-desk h2,
+.waste-form h2 {
+  margin-bottom: 14px;
+}
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin-top: 6px;
+  font-size: var(--text-label);
+}
+.requirements {
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+  font-size: var(--text-label);
+  color: var(--ink-secondary);
+}
+
+/* Waste: recording is the job, so the form leads */
+.waste-desk {
+  display: grid;
+  grid-template-columns: minmax(340px, 420px) minmax(0, 1fr);
+  gap: 36px;
+  padding: 4px var(--gutter) 8px;
+}
+.waste-evidence {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  align-content: start;
+  min-width: 0;
+}
+.waste-evidence tr[aria-selected="true"] {
+  background: var(--selected);
+}
+
+@media (max-width: 1240px) {
+  .series {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .heatmap {
+    max-width: 480px;
+  }
+}
+@media (max-width: 1100px) {
+  .settings,
+  .records,
+  .waste-desk,
+  .overview,
+  .item-view {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 1100px) {
+  .item-view {
+    grid-template-rows: none;
+  }
+  .item-view > .aside {
+    grid-area: auto;
+  }
+}
+@media (min-width: 701px) and (max-width: 1100px) {
+  .item-view > .aside {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+@media (max-width: 1240px) {
+  .status-band {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .status-band h2 {
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+  }
+  .share {
+    margin: 0;
+  }
+}
+/* Between phone and desktop the panel is wide: cost beside budget. */
+@media (min-width: 701px) and (max-width: 1100px) {
+  .procurement-panel .budget {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 40px;
+  }
+  .procurement-panel .budget > :is(p, .figure) {
+    grid-column: 1;
+  }
+  .procurement-panel .budget-track {
+    grid-area: 1 / 2;
+    margin: 4px 0 0;
+  }
+  .procurement-panel .budget .rows {
+    grid-area: 2 / 2;
+    align-self: end;
+  }
+  .decision {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 40px;
+    align-items: center;
+  }
+  .decision .button {
+    grid-area: 1 / 2 / span 2;
+    margin: 0;
+  }
+}
+@media (max-width: 700px) {
+  .status-band {
+    padding: 20px 18px;
+  }
+  /* The total leads; the four conditions follow in pairs. */
+  .indicators dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .indicators .stock {
+    grid-column: 1 / -1;
+  }
+  .surface {
+    padding: 18px 16px;
+  }
+  .priorities li > a {
+    grid-template-columns: 32px minmax(min-content, 1fr) auto 16px;
+    column-gap: 10px;
+  }
+  .priorities li > a:has(.also) > .amount {
+    grid-row: 1;
+  }
+  .priorities :is(h3, h3 .go) {
+    font-size: var(--text-label);
+  }
+  .priorities .also {
+    grid-column: 2 / span 2;
+    margin-top: 4px;
+  }
+  .stock-summary li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 16px;
+    padding-block: 12px;
+  }
+  .stock-summary .amount {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .stock-summary .meter {
+    grid-column: 1 / -1;
+  }
+  .stock-ledger {
+    --inset: 16px;
+  }
+  .filter-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--control);
+    flex: 1 1 100%;
+    height: auto;
+  }
+  .filter-bar > * {
+    height: var(--control);
+  }
+  .filter-period {
+    grid-column: 1 / -1;
+    border-bottom: 1px solid var(--rule);
+  }
+  .filter-period > button {
+    width: 100%;
+    justify-content: start;
+  }
+  .filter-period > button svg:last-child {
+    margin-left: auto;
+  }
+  .filter-bar > .filter-period + select {
+    border-left: 0;
+    border-bottom-left-radius: calc(var(--radius-control) - 1px);
+  }
+  .filter-popover:not([hidden]) {
+    right: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .demand-panel {
+    padding: 18px 16px 8px;
+  }
+}
+@media (max-width: 520px) {
+  /* The projection leads on its own row, stock and need pair up. */
+  .summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .summary > div:first-child {
+    grid-column: 1 / -1;
+  }
+}

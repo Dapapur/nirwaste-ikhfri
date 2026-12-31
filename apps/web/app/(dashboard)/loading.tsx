@@ -1,6 +1,6 @@
 export default function DashboardLoading() {
   return (
-    <p className="muted" role="status">
+    <p className="band muted" role="status">
       Memuat halaman…
     </p>
   );

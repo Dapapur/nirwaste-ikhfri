@@ -5,33 +5,36 @@ import { usePathname } from "next/navigation";
 import Image from "next/image";
 import {
   ChartBarIcon,
-  ChartLineUpIcon,
-  ChatCenteredTextIcon,
   PackageIcon,
   ShoppingCartIcon,
   SignOutIcon,
+  SparkleIcon,
   SquaresFourIcon,
   TrashIcon,
+  TrendUpIcon,
   XIcon,
 } from "@phosphor-icons/react";
 import { useWorkspace } from "@/features/workspace/provider";
 
-const groups = [
+export const navigationGroups = [
   {
-    label: "Catatan operasional",
+    label: "Ruang kerja",
+    links: [{ href: "/", label: "Ringkasan", icon: SquaresFourIcon }],
+  },
+  {
+    label: "Operasional",
     links: [
-      { href: "/", label: "Ringkasan", icon: SquaresFourIcon },
       { href: "/inventory", label: "Persediaan", icon: PackageIcon },
       { href: "/demand", label: "Permintaan", icon: ChartBarIcon },
       { href: "/waste", label: "Limbah", icon: TrashIcon },
     ],
   },
   {
-    label: "Perencanaan",
+    label: "Analisis dan keputusan",
     links: [
-      { href: "/forecast", label: "Prediksi & Risiko", icon: ChartLineUpIcon },
+      { href: "/forecast", label: "Prediksi & Risiko", icon: TrendUpIcon },
       { href: "/procurement", label: "Pengadaan", icon: ShoppingCartIcon },
-      { href: "/agent", label: "Asisten AI", icon: ChatCenteredTextIcon },
+      { href: "/agent", label: "Asisten AI", icon: SparkleIcon },
     ],
   },
 ] as const;
@@ -44,14 +47,7 @@ export function PrimaryNavigation({
   onClose: () => void;
 }) {
   const pathname = usePathname();
-  const {
-    session,
-    selectedLocation,
-    setSelectedLocation,
-    canWrite,
-    logout,
-    busy,
-  } = useWorkspace();
+  const { session, canWrite, logout, busy } = useWorkspace();
 
   return (
     <>
@@ -70,10 +66,10 @@ export function PrimaryNavigation({
       >
         <Link className="sidebar-brand" href="/" onClick={onClose}>
           <Image
-            src="/logo/nirwaste-lockup-white.svg"
+            src="/logo/nirwaste-lockup.svg"
             alt="NIRWASTE, ke ringkasan"
-            width={152}
-            height={23}
+            width={124}
+            height={19}
             loading="eager"
           />
         </Link>
@@ -86,25 +82,8 @@ export function PrimaryNavigation({
             <XIcon size={22} aria-hidden="true" />
           </button>
         )}
-        <label className="location-field">
-          Lokasi aktif
-          <select
-            value={selectedLocation}
-            title={selectedLocation}
-            onChange={(event) => setSelectedLocation(event.target.value)}
-          >
-            {session?.memberships.map((membership) => (
-              <option
-                key={membership.location_id}
-                value={membership.location_id}
-              >
-                Lokasi {membership.location_id.slice(0, 8)}
-              </option>
-            ))}
-          </select>
-        </label>
         <nav aria-label="Halaman">
-          {groups.map((group) => (
+          {navigationGroups.map((group) => (
             <div className="nav-group" key={group.label}>
               <p>{group.label}</p>
               {group.links.map(({ href, label, icon: Icon }) => {
@@ -118,7 +97,7 @@ export function PrimaryNavigation({
                     onClick={onClose}
                   >
                     <Icon
-                      size={20}
+                      size={18}
                       weight={current ? "fill" : "regular"}
                       aria-hidden="true"
                     />
@@ -130,11 +109,17 @@ export function PrimaryNavigation({
           ))}
         </nav>
         <div className="account">
-          <strong title={session?.actor.email}>{session?.actor.email}</strong>
-          <span>{canWrite ? "Operator" : "Viewer, akses baca saja"}</span>
-          <button onClick={() => void logout()} disabled={busy}>
+          <div>
+            <strong title={session?.actor.email}>{session?.actor.email}</strong>
+            <span>{canWrite ? "Operator" : "Viewer, akses baca saja"}</span>
+          </div>
+          <button
+            aria-label="Keluar"
+            title="Keluar"
+            onClick={() => void logout()}
+            disabled={busy}
+          >
             <SignOutIcon size={18} aria-hidden="true" />
-            Keluar
           </button>
         </div>
       </aside>

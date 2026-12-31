@@ -1,52 +1,95 @@
 :root {
-  /* Material */
-  --canvas: #f3efe3;
-  --paper: #fcfaf4;
-  --wash: #e9e6d4;
-  --leaf-wash: #dfe8d3;
-  --rule: #d9d3c0;
-  --rule-control: #858169;
+  /* Surfaces are neutral. Green is for actions, selection and stock data. */
+  --canvas: #f2f4ec;
+  --paper: #ffffff;
+  --mist: #f8f9f4;
+  --sunken: #e9ece2;
+  --selected: #eff4f1;
+  --accent: #1d5a41;
+  --accent-tint: #cfe1d7;
+  --forest: #143d30;
+  --lime: #a7cf55;
+  --clay: #c56945;
+  --clay-tint: #f3d9cd;
 
-  /* Brand and text */
-  --ink: #1d231e;
-  --ink-muted: #50584f;
-  --forest: #14532d;
-  --forest-hover: #0e4122;
-  --forest-deep: #10301f;
-  --on-deep: #f3efe3;
-  --on-deep-muted: #b9c7b4;
-  --harvest: #c3cf7a;
+  /* Text */
+  --ink: #1b201d;
+  --ink-secondary: #48504b;
+  --ink-muted: #626a65;
 
-  /* Data and operational meaning */
-  --series-history: #14532d;
-  --series-forecast: #7a7a1c;
-  --terracotta: #a23e1c;
-  --terracotta-wash: #f5e0d3;
-  --amber: #7d5200;
-  --amber-wash: #f6e8c3;
-  --focus: #14532d;
+  /* Lines */
+  --rule: #e3e6dc;
+  --rule-strong: #ced3c6;
+  --rule-control: #858b87;
+
+  /* Interaction */
+  --action: #1d5a41;
+  --action-hover: #164833;
+  --link: #1d5a41;
+  --focus: #1d5a41;
+  --disabled-surface: #e9ece2;
+  --disabled-text: #636965;
+
+  /* Meaning. Clay belongs to projections, danger to facts and refusals. */
+  --success: #1c6a45;
+  --success-wash: #e8f2ec;
+  --warning: #815500;
+  --warning-wash: #fbf2dc;
+  --warning-tint: #f3e3bd;
+  --danger: #b3261e;
+  --danger-wash: #fbe9e6;
+  --danger-tint: #f5d3ce;
+  --info: #2a5a78;
+  --info-wash: #e8f0f5;
+  --projected: #9b4423;
 
   /* Type */
-  --font-ui: var(--font-manrope), system-ui, sans-serif;
-  --font-display: var(--font-fraunces), Georgia, serif;
-  --text-caption: 0.78rem;
-  --text-label: 0.84rem;
+  --font-ui: var(--font-switzer), "Helvetica Neue", sans-serif;
+  --text-caption: 0.78125rem;
+  --text-label: 0.8125rem;
   --text-table: 0.875rem;
-  --text-body: 0.94rem;
+  --text-body: 0.9375rem;
   --text-section: 1.125rem;
   --text-title: 1.625rem;
-  --text-figure: 2.125rem;
-  --text-lede: clamp(1.5rem, 2.3vw, 2.125rem);
-  --text-display: clamp(2.5rem, 4.9vw, 4.75rem);
+  --text-figure: 1.625rem;
 
-  /* Shape: --cut repeats the two opposite rounded corners of the logo mark. */
-  --radius-control: 3px;
-  --radius-sheet: 4px;
-  --cut: 0 28px 0 28px;
+  /* Shape and depth */
+  --radius-small: 4px;
+  --radius-control: 9px;
+  --radius-panel: 16px;
+  /* Charts. Lime marks the value being read, or the plan on forest; it is too
+     light on paper to carry meaning alone. Risk pair checked for colour vision. */
+  --chart-data: #143d30;
+  --chart-highlight: #a7cf55;
+  --chart-plan: var(--chart-data);
+  --chart-read: var(--chart-data);
+  --chart-shortage: #be8412;
+  --chart-expiry: #a8432a;
+  --chart-estimated: #8db29f;
+  --chart-surface: var(--paper);
+  --chart-zone: var(--canvas);
+  --chart-grid: #e9ece3;
+  --chart-axis: #8f968f;
+  --chart-label: var(--ink-secondary);
+  --chart-track: var(--sunken);
+  --chart-hatch: #a9b1a5;
+  --chart-1: #eaf1ec;
+  --chart-2: #c4d8cc;
+  --chart-3: #8db29f;
+  --chart-4: #477a63;
+  --chart-5: #143d30;
 
-  /* Diagonal of the logo mark. Marks projected or unusable quantities only. */
-  --hatch-angle: 35deg;
+  --shadow-overlay: 0 16px 48px -12px rgb(20 30 25 / 28%);
 
-  --sidebar-width: 236px;
-  --gutter: clamp(16px, 2.8vw, 40px);
+  --control: 36px;
+  --sidebar-width: 220px;
+  --gutter: clamp(16px, 2.4vw, 32px);
+  --section: clamp(24px, 2.2vw, 32px);
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
+/* Touch layouts get full-size targets, and inputs that do not trigger zoom. */
+@media (max-width: 960px), (pointer: coarse) {
+  :root {
+    --control: 44px;
+  }
 }

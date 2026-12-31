@@ -1,5 +1,6 @@
 "use client";
 
+import { XIcon } from "@phosphor-icons/react";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 
 /** Native modal: Escape closes it and focus returns to the control that opened it. */
@@ -7,11 +8,14 @@ export function Dialog({
   open,
   title,
   onClose,
+  side = false,
   children,
 }: {
   open: boolean;
   title: string;
   onClose: () => void;
+  /** Docks to the right edge so the table behind it stays readable. */
+  side?: boolean;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -25,7 +29,7 @@ export function Dialog({
   return (
     <dialog
       ref={ref}
-      className="dialog"
+      className={`dialog ${side ? "side" : ""}`}
       aria-labelledby={titleId}
       onCancel={(event) => {
         event.preventDefault();
@@ -34,7 +38,19 @@ export function Dialog({
     >
       {open && (
         <>
-          <h2 id={titleId}>{title}</h2>
+          <div className="dialog-head">
+            <h2 id={titleId}>{title}</h2>
+            {side && (
+              <button
+                type="button"
+                className="icon-button"
+                aria-label="Tutup panel"
+                onClick={onClose}
+              >
+                <XIcon size={20} aria-hidden="true" />
+              </button>
+            )}
+          </div>
           {children}
         </>
       )}

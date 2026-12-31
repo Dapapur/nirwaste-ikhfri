@@ -1,5 +1,6 @@
 import { DataTable, num } from "@/components/shared/data-table";
 import { Notes } from "@/components/shared/evidence";
+import { IngredientName } from "@/components/shared/ingredient";
 import { Status } from "@/components/shared/status";
 import type {
   Plan,
@@ -46,7 +47,7 @@ export function PlanLines({
         {plan.lines.map((line) => (
           <tr key={line.item_id}>
             <th scope="row">
-              {itemName(line.item_id)}
+              <IngredientName name={itemName(line.item_id)} size={28} />
               <Status value={line.status} />
             </th>
             <td className="num">
@@ -96,7 +97,7 @@ export function PlanLines({
               {quantity(line.projected_unmet_demand, line.unit)}
             </td>
             <td
-              className={`num ${Number(line.projected_expiry_waste ?? 0) > 0 ? "risk-text" : ""}`}
+              className={`num ${Number(line.projected_expiry_waste ?? 0) > 0 ? "projected-text" : ""}`}
             >
               {quantity(line.projected_expiry_waste, line.unit)}
             </td>

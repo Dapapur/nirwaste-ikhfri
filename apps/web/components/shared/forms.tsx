@@ -37,6 +37,7 @@ export function QuantityInput({ name }: { name: string }) {
 export function Segmented<T extends string>({
   legend,
   hideLegend = false,
+  stacked = false,
   name,
   value,
   options,
@@ -45,6 +46,8 @@ export function Segmented<T extends string>({
 }: {
   legend: string;
   hideLegend?: boolean;
+  /** A vertical list on wide screens, for choosing a section of a screen. */
+  stacked?: boolean;
   name: string;
   value: T;
   options: readonly (readonly [T, string])[];
@@ -54,7 +57,7 @@ export function Segmented<T extends string>({
   return (
     <fieldset className="fieldset" disabled={disabled}>
       <legend className={hideLegend ? "sr-only" : undefined}>{legend}</legend>
-      <div className="segments">
+      <div className={`segments ${stacked ? "stacked" : ""}`}>
         {options.map(([key, label]) => (
           <label key={key}>
             <input

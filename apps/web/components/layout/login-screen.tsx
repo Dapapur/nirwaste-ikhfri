@@ -6,38 +6,50 @@ import { EyeIcon, EyeSlashIcon } from "@phosphor-icons/react";
 import { ErrorNotice, FormField } from "@/components/shared/forms";
 import { useWorkspace } from "@/features/workspace/provider";
 
-export function LoginScreen() {
+export type DemoPasswords = { operator: string; viewer: string };
+
+export function LoginScreen({
+  demoPasswords,
+}: {
+  demoPasswords?: DemoPasswords;
+}) {
   const { login, loginError, busy } = useWorkspace();
   const [visible, setVisible] = useState(false);
   return (
     <main className="login">
-      <div className="login-visual">
-        <Image
-          src="/photography/vegetables.jpg"
-          alt=""
-          fill
-          sizes="(max-width: 860px) 100vw, 75vw"
-          preload
-          fetchPriority="high"
-        />
-        <p>
-          Keputusan <br />
-          lebih baik. <br />
-          Lebih sedikit <br />
-          yang terbuang.
-        </p>
+      <div className="login-scene">
+        <div className="login-frame">
+          <Image
+            src="/photography/login-produce.webp"
+            alt=""
+            fill
+            sizes="(max-width: 640px) 99vh, max(100vw, 150vh)"
+            preload
+            fetchPriority="high"
+          />
+        </div>
       </div>
-      <section className="login-desk">
-        <Image
-          className="login-logo"
-          src="/logo/nirwaste-lockup.svg"
-          alt="NIRWASTE"
-          width={186}
-          height={28}
-          loading="eager"
-        />
-        <form className="form-stack" onSubmit={(event) => void login(event)}>
-          <h1>Masuk ke ruang kerja</h1>
+      <Image
+        className="login-logo"
+        src="/logo/nirwaste-lockup-white.svg"
+        alt="NIRWASTE"
+        width={172}
+        height={26}
+        loading="eager"
+      />
+      <p className="login-statement">
+        <span>Buat setiap </span>
+        <span>Komoditas </span>
+        <span>berarti.</span>
+      </p>
+      <section className="login-desk" aria-labelledby="login-title">
+        <form className="login-form" onSubmit={(event) => void login(event)}>
+          <div className="login-heading">
+            <h1 id="login-title">Masuk ke ruang kerja</h1>
+            <p className="muted small">
+              Akun dibuat oleh administrator lokasi Anda.
+            </p>
+          </div>
           <FormField label="Email">
             <input
               name="email"
@@ -74,16 +86,38 @@ export function LoginScreen() {
               </button>
             </div>
           </div>
-          <div id="login-error">
-            <ErrorNotice error={loginError} />
-          </div>
           <button className="button primary" disabled={busy}>
             {busy ? "Memeriksa akun…" : "Masuk"}
           </button>
+          <div id="login-error">
+            <ErrorNotice error={loginError} />
+          </div>
         </form>
-        <p className="muted small">
-          Akun dibuat oleh administrator lokasi Anda.
-        </p>
+        {demoPasswords && (
+          <details className="demo-access disclosure">
+            <summary>Akun demo lokal</summary>
+            <dl>
+              <div>
+                <dt>
+                  Operator<span>Kelola data dan putuskan proposal</span>
+                </dt>
+                <dd>
+                  <code>demo@nirwaste.com</code>
+                  <code>{demoPasswords.operator}</code>
+                </dd>
+              </div>
+              <div>
+                <dt>
+                  Viewer<span>Lihat data dan bukti</span>
+                </dt>
+                <dd>
+                  <code>viewer@nirwaste.com</code>
+                  <code>{demoPasswords.viewer}</code>
+                </dd>
+              </div>
+            </dl>
+          </details>
+        )}
       </section>
     </main>
   );

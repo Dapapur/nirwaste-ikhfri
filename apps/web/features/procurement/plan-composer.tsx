@@ -132,128 +132,139 @@ export function PlanComposer({
   }
 
   return (
-    <div className="stack">
-      <section className="block">
-        <div className="section-head">
-          <h2>Dasar perhitungan</h2>
-        </div>
-        {evidence.loading ? (
-          <p className="muted" role="status">
-            Memuat prediksi dan risiko tersimpan…
-          </p>
-        ) : (
-          <>
-            {forecast && risk && (
-              <dl className="facts">
-                <div>
-                  <dt>Batas riwayat</dt>
-                  <dd>{formatDate(forecast.cutoff)}</dd>
-                </div>
-                <div>
-                  <dt>Rentang</dt>
-                  <dd>{forecast.horizon_days} hari</dd>
-                </div>
-                <div>
-                  <dt>Model</dt>
-                  <dd>{modelLabel(forecast)}</dd>
-                </div>
-                <div>
-                  <dt>Laporan risiko</dt>
-                  <dd>
-                    <Status value={risk.status} />
-                  </dd>
-                </div>
-              </dl>
-            )}
-            {!canCreate && (
-              <p className="notice warning">
-                <span>
-                  {forecast && risk
-                    ? risk.status === "unavailable"
-                      ? "Laporan risiko ini tidak memiliki proyeksi yang dapat dipakai. "
-                      : "Prediksi dan risiko ini tidak cocok atau belum mencakup semua bahan. "
-                    : "Rencana memerlukan prediksi dan laporan risiko. "}
-                  <Link className="text-link" href="/forecast">
-                    Hitung prediksi untuk semua bahan
-                  </Link>
-                </span>
-              </p>
-            )}
-          </>
-        )}
-        <EvidenceLoader
-          forecast={forecast}
-          risk={risk}
-          loading={evidence.loading}
-          load={evidence.load}
-        />
-      </section>
-      <section className="sheet">
-        <div className="section-head">
-          <h2>Batas dari operator</h2>
-          <p>
-            Prioritas 1 dipenuhi lebih dahulu. Pembelian maksimum dan stok aman
-            memakai satuan bahan.
-          </p>
-        </div>
-        <form className="form-stack" onSubmit={(event) => void create(event)}>
-          <ConstraintTable
-            {...{
-              items,
-              priority,
-              setPriority,
-              bounds,
-              setBounds,
-              safety,
-              setSafety,
-            }}
-          />
-          <div className="filters">
-            <FormField label="Anggaran maksimum (IDR)">
-              <input
-                type="number"
-                min="0"
-                step="1"
-                required
-                value={budget}
-                onChange={(event) => setBudget(event.target.value)}
-              />
-            </FormField>
-            <button
-              className="button primary"
-              disabled={busy || !canCreate || !items.length}
-            >
-              {busy ? "Menghitung…" : "Hitung rencana"}
-            </button>
-          </div>
-          <ErrorNotice error={error || evidence.error} />
-        </form>
-      </section>
-      {plan ? (
-        <section className="sheet proposal" aria-live="polite">
+    <>
+      <div className="band compose">
+        <section>
           <div className="section-head">
-            <h2>Rencana tersimpan</h2>
-            <Status value={plan.status} />
+            <div>
+              <h2>Batas dari operator</h2>
+              <p>
+                Prioritas 1 dipenuhi lebih dahulu. Pembelian maksimum dan stok
+                aman memakai satuan bahan.
+              </p>
+            </div>
           </div>
-          <BudgetSummary plan={plan} />
-          <PlanLines plan={plan} {...context} />
-          <div className="decision-bar">
-            <p>
-              Proposal menyalin bukti rencana ini dan menunggu keputusan
-              operator.
-            </p>
-            <button
-              className="button primary"
-              disabled={proposing}
-              onClick={() => void propose(plan)}
-            >
-              {proposing ? "Membuat proposal…" : "Ajukan untuk ditinjau"}
-            </button>
-          </div>
+          <form className="form-stack" onSubmit={(event) => void create(event)}>
+            <ConstraintTable
+              {...{
+                items,
+                priority,
+                setPriority,
+                bounds,
+                setBounds,
+                safety,
+                setSafety,
+              }}
+            />
+            <div className="toolbar">
+              <FormField label="Anggaran maksimum (IDR)" wide>
+                <input
+                  type="number"
+                  min="0"
+                  step="1"
+                  required
+                  value={budget}
+                  onChange={(event) => setBudget(event.target.value)}
+                />
+              </FormField>
+              <button
+                className="button primary"
+                disabled={busy || !canCreate || !items.length}
+              >
+                {busy ? "Menghitung…" : "Hitung rencana"}
+              </button>
+            </div>
+            <ErrorNotice error={error || evidence.error} />
+          </form>
         </section>
-      ) : (
-        <Empty>Hasil perhitungan akan tampil di sini sebelum diajukan.</Empty>
-      )}
-    </div>
+        <aside aria-label="Dasar perhitungan">
+          <h2>Dasar perhitungan</h2>
+          {evidence.loading ? (
+            <p className="muted" role="status">
+              Memuat prediksi dan risiko tersimpan…
+            </p>
+          ) : (
+            <>
+              {forecast && risk && (
+                <dl className="rows">
+                  <div>
+                    <dt>Batas riwayat</dt>
+                    <dd>{formatDate(forecast.cutoff)}</dd>
+                  </div>
+                  <div>
+                    <dt>Rentang</dt>
+                    <dd>{forecast.horizon_days} hari</dd>
+                  </div>
+                  <div>
+                    <dt>Model</dt>
+                    <dd>{modelLabel(forecast)}</dd>
+                  </div>
+                  <div>
+                    <dt>Laporan risiko</dt>
+                    <dd>
+                      <Status value={risk.status} />
+                    </dd>
+                  </div>
+                </dl>
+              )}
+              {!canCreate && (
+                <p className="notice warning">
+                  <span>
+                    {forecast && risk
+                      ? risk.status === "unavailable"
+                        ? "Laporan risiko ini tidak memiliki proyeksi yang dapat dipakai. "
+                        : "Prediksi dan risiko ini tidak cocok atau belum mencakup semua bahan. "
+                      : "Rencana memerlukan prediksi dan laporan risiko. "}
+                    <Link className="text-link" href="/forecast">
+                      Hitung prediksi untuk semua bahan
+                    </Link>
+                  </span>
+                </p>
+              )}
+            </>
+          )}
+          <EvidenceLoader
+            forecast={forecast}
+            risk={risk}
+            loading={evidence.loading}
+            load={evidence.load}
+          />
+        </aside>
+      </div>
+      <section className="band ruled" aria-live="polite">
+        {plan ? (
+          <div className="review">
+            <article>
+              <div className="section-head">
+                <h2>Rencana tersimpan</h2>
+                <Status value={plan.status} />
+              </div>
+              <PlanLines plan={plan} {...context} />
+            </article>
+            <aside className="decision-rail" aria-label="Pengajuan">
+              <BudgetSummary
+                plan={plan}
+                itemName={(id) =>
+                  items.find((item) => item.item_id === id)?.name ?? "Bahan"
+                }
+              />
+              <p>
+                Proposal menyalin bukti rencana ini dan menunggu keputusan
+                operator.
+              </p>
+              <button
+                className="button primary"
+                disabled={proposing}
+                onClick={() => void propose(plan)}
+              >
+                {proposing ? "Membuat proposal…" : "Ajukan untuk ditinjau"}
+              </button>
+            </aside>
+          </div>
+        ) : (
+          <Empty>Hasil perhitungan akan tampil di sini sebelum diajukan.</Empty>
+        )}
+      </section>
+    </>
   );
 }

@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { DemandRecord, Item } from "@/app/lib/api";
 import { DataTable, num } from "@/components/shared/data-table";
-import { DemandChart } from "@/components/shared/demand-chart";
-import { EvidenceRefs, Notes } from "@/components/shared/evidence";
+import { ForecastChart } from "@/components/charts/forecast-chart";
 import { Empty } from "@/components/shared/forms";
 import type { ActualWaste, Forecast, Risk } from "@/features/analysis/types";
+import { AnalysisBasis } from "@/features/forecast/analysis-basis";
+import { BatchEvidence } from "@/features/forecast/batch-evidence";
+import { IngredientNav } from "@/features/forecast/ingredient-nav";
 import { ItemRisk } from "@/features/forecast/item-risk";
 import { formatDate, quantity } from "@/lib/format";
 import {
@@ -12,10 +14,9 @@ import {
   noteLabel,
   provenanceLabel,
   targetLabel,
-  wasteSourceLabel,
 } from "@/lib/labels";
 
-const CHART_DAYS = 56;
+const CHART_DAYS = 42;
 
 export function ForecastResults({
   forecast,
@@ -23,13 +24,16 @@ export function ForecastResults({
   historical,
   actualWaste,
   items,
+  loader,
 }: {
   forecast: Forecast | null;
   risk: Risk | null;
   historical: DemandRecord[];
   actualWaste: ActualWaste;
   items: Item[];
+  loader: ReactNode;
 }) {
+  const reference = (forecast ?? risk)!;
   const itemIds = (risk ?? forecast)!.items.map((row) => row.item_id);
   // Open on the ingredient with the largest projected loss.
   const [itemId, setItemId] = useState(
@@ -50,120 +54,75 @@ export function ForecastResults({
     (row) => row.item_id === itemId && (!target || row.target_kind === target),
   );
   const unit = prediction?.unit ?? itemRisk?.unit ?? "";
-  // Forecast notes arrive as "<item id>: <reason>".
-  const readNote = (note: string) => {
-    const [id, ...rest] = note.split(": ");
-    return rest.length && items.some((item) => item.item_id === id)
-      ? `${itemName(id)}: ${noteLabel(rest.join(": "))}`
-      : noteLabel(note);
-  };
-  const reference = (forecast ?? risk)!;
+  const name = itemName(itemId);
 
   return (
     <>
-      <dl className="facts">
-        <div>
-          <dt>Batas riwayat</dt>
-          <dd>{formatDate(reference.cutoff)}</dd>
-        </div>
-        <div>
-          <dt>Rentang</dt>
-          <dd>{reference.horizon_days} hari</dd>
-        </div>
-        {forecast && (
-          <>
+      <div className="result-nav">
+        <p>
+          Hasil tersimpan: {itemIds.length} bahan, batas riwayat{" "}
+          {formatDate(reference.cutoff)}, {reference.horizon_days} hari ke depan
+        </p>
+        <IngredientNav
+          itemIds={itemIds}
+          itemName={itemName}
+          risk={risk}
+          value={itemId}
+          onChange={setItemId}
+        />
+      </div>
+      <div className="band analysis-split">
+        <section>
+          <div className="section-head">
             <div>
-              <dt>Model</dt>
-              <dd>{modelLabel(forecast)}</dd>
+              <h2>Permintaan {name}</h2>
+              {(history.length > 0 || points.length > 0) && (
+                <p>
+                  {target ? `${targetLabel(target)}, ` : "Riwayat "}
+                  {CHART_DAYS} hari terakhir
+                  {points.length > 0 && ` dan ${points.length} hari prediksi`}
+                </p>
+              )}
             </div>
-            <div>
-              <dt>Asal riwayat</dt>
-              <dd>
-                {[
-                  ...new Set(
-                    forecast.input_provenance.map((source) =>
-                      provenanceLabel(source.kind),
-                    ),
-                  ),
-                ].join(", ") || "Tidak tersedia"}
-              </dd>
-            </div>
-          </>
-        )}
-      </dl>
-      <div className="analysis-split">
-        <div className="picker" role="group" aria-label="Pilih bahan">
-          {itemIds.map((id) => {
-            const row = risk?.items.find((entry) => entry.item_id === id);
-            const expired = Number(row?.projected_expired_qty ?? 0) > 0;
-            return (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={id === itemId}
-                onClick={() => setItemId(id)}
-              >
-                <strong>{itemName(id)}</strong>
-                <span className={expired ? "risk-text" : undefined}>
-                  {row
-                    ? quantity(row.projected_expired_qty, row.unit)
-                    : "Tidak tersedia"}
-                </span>
-                <small>
-                  Proyeksi kedaluwarsa. Tak terpenuhi:{" "}
-                  {row ? quantity(row.unmet_qty, row.unit) : "tidak tersedia"}
-                </small>
-              </button>
-            );
-          })}
-        </div>
-        <div className="stack">
-          <section className="block">
-            <div className="section-head">
-              <h2>Permintaan {itemName(itemId)}</h2>
-              <p>
-                {target && `${targetLabel(target)}. `}
-                Grafik menampilkan {CHART_DAYS} hari riwayat terakhir; tabel di
-                bawahnya memuat hingga 180 hari.
-              </p>
-            </div>
-            {history.length || points.length ? (
-              <DemandChart
-                label={`Permintaan harian ${itemName(itemId)} dalam ${unit}: riwayat terakhir dan ${points.length} hari prediksi`}
-                unit={unit}
-                history={history.slice(-CHART_DAYS).map((row) => ({
-                  date: row.period,
-                  value: row.quantity,
-                }))}
-                forecast={points.map((row) => ({
-                  date: row.period,
-                  value: row.quantity,
-                }))}
-              />
-            ) : (
-              <Empty>
-                Riwayat tidak tersedia pada 180 hari sebelum batas riwayat.
-              </Empty>
-            )}
-            {prediction && prediction.status !== "available" && (
-              <p className="notice warning">
-                Prediksi tidak tersedia:{" "}
-                {prediction.reason
-                  ? noteLabel(prediction.reason)
-                  : "riwayat belum cukup"}
-                .
-              </p>
-            )}
-            {forecast?.provisional && (
-              <p className="muted small">
-                Model ini masih sementara. Akurasinya untuk bahan di lokasi ini
-                belum ditetapkan.
-              </p>
-            )}
+          </div>
+          {history.length || points.length ? (
+            <ForecastChart
+              label={`Permintaan harian ${name} dalam ${unit}: riwayat terakhir dan ${points.length} hari prediksi`}
+              unit={unit}
+              height={340}
+              forecastLabel={
+                forecast ? `Prediksi: ${modelLabel(forecast)}` : undefined
+              }
+              history={history.slice(-CHART_DAYS).map((row) => ({
+                date: row.period,
+                value: row.quantity,
+              }))}
+              forecast={points.map((row) => ({
+                date: row.period,
+                value: row.quantity,
+              }))}
+            />
+          ) : (
+            <Empty>
+              {forecast
+                ? "Riwayat tidak tersedia pada 180 hari sebelum batas riwayat."
+                : "Prediksi tidak termasuk dalam bukti yang dimuat."}
+            </Empty>
+          )}
+          {prediction && prediction.status !== "available" && (
+            <p className="notice warning">
+              Prediksi tidak tersedia:{" "}
+              {prediction.reason
+                ? noteLabel(prediction.reason)
+                : "riwayat belum cukup"}
+              .
+            </p>
+          )}
+          {(history.length > 0 || points.length > 0) && (
             <details className="disclosure">
               <summary>Angka riwayat dan prediksi</summary>
               <DataTable
-                caption={`Riwayat dan prediksi ${itemName(itemId)}`}
+                caption={`Riwayat dan prediksi ${name}`}
                 headers={["Tanggal", "Jenis", num("Jumlah"), "Asal data"]}
               >
                 {points.map((point) => (
@@ -191,68 +150,18 @@ export function ForecastResults({
                 ))}
               </DataTable>
             </details>
-          </section>
-          {itemRisk && <ItemRisk row={itemRisk} name={itemName(itemId)} />}
-          {forecast && (
-            <section className="block">
-              <div className="section-head">
-                <h2>Limbah tercatat, 30 hari terakhir</h2>
-                <p>
-                  Catatan pembuangan tersimpan, terpisah dari proyeksi di atas.
-                </p>
-              </div>
-              {actualWaste.length ? (
-                <ul className="plain-list">
-                  {actualWaste.map((metric, index) => (
-                    <li key={`${metric.item_id ?? "all"}-${index}`}>
-                      <span>
-                        {metric.item_id
-                          ? itemName(metric.item_id)
-                          : "Seluruh lokasi"}
-                        <small>{wasteSourceLabel(metric.provenance)}</small>
-                      </span>
-                      <strong>{quantity(metric.value, metric.unit)}</strong>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <Empty>Belum ada pembuangan yang dicatat.</Empty>
-              )}
-            </section>
           )}
-        </div>
+        </section>
+        <ItemRisk row={itemRisk} name={name} horizon={reference.horizon_days} />
       </div>
-      <Notes
-        items={[
-          ...new Set(
-            [
-              ...(forecast?.limitations ?? []),
-              ...(risk?.limitations ?? []),
-            ].map(readNote),
-          ),
-        ]}
-      />
-      <EvidenceRefs
-        refs={[
-          ...(forecast
-            ? ([
-                ["Prediksi", forecast.forecast_id],
-                ["Kode model", `${forecast.model} ${forecast.model_version}`],
-              ] as [string, string][])
-            : []),
-          ...(risk
-            ? ([
-                ["Laporan risiko", risk.risk_report_id],
-                ["Revisi lokasi", String(risk.location_revision)],
-                ["Algoritma risiko", risk.algorithm_version],
-              ] as [string, string][])
-            : []),
-          ["Snapshot", reference.snapshot_id],
-          ...(forecast?.input_provenance.map((source): [string, string] => [
-            "Sumber riwayat",
-            `${source.origin} ${source.version}`,
-          ]) ?? []),
-        ]}
+      {itemRisk && <BatchEvidence row={itemRisk} name={name} />}
+      <AnalysisBasis
+        forecast={forecast}
+        risk={risk}
+        actualWaste={actualWaste}
+        itemName={itemName}
+        isItem={(id) => items.some((item) => item.item_id === id)}
+        loader={loader}
       />
     </>
   );

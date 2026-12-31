@@ -1,108 +1,74 @@
-import { DataTable, num } from "@/components/shared/data-table";
+import { Meter } from "@/components/charts/meter";
 import { Status } from "@/components/shared/status";
 import type { Risk } from "@/features/analysis/types";
-import { formatDate, quantity } from "@/lib/format";
+import { quantity } from "@/lib/format";
 
+/**
+ * Projected expiry and unmet demand of the inspected ingredient. The bars share
+ * one scale, and a missing value has no bar.
+ */
 export function ItemRisk({
   row,
   name,
+  horizon,
 }: {
-  row: Risk["items"][number];
+  row: Risk["items"][number] | undefined;
   name: string;
+  horizon: number;
 }) {
-  const facts = [
-    ["Proyeksi kedaluwarsa", row.projected_expired_qty],
-    ["Permintaan tak terpenuhi", row.unmet_qty],
-    ["Layak pakai di awal", row.starting_usable_qty],
-    ["Fisik di awal", row.starting_physical_qty],
+  if (!row)
+    return (
+      <aside className="risk-rail" aria-labelledby="risk-title">
+        <h2 id="risk-title">Risiko {name}</h2>
+        <p className="empty">Laporan risiko tidak tersedia untuk bahan ini.</p>
+      </aside>
+    );
+  const measures = [
+    ["Proyeksi kedaluwarsa", row.projected_expired_qty, "projected", "expiry"],
+    ["Permintaan tak terpenuhi", row.unmet_qty, "unmet", "shortage"],
+    ["Layak pakai di awal", row.starting_usable_qty, "usable", "stock"],
+  ] as const;
+  const stock = [
     ["Layak pakai di akhir", row.ending_usable_qty],
+    ["Fisik di awal", row.starting_physical_qty],
     ["Fisik di akhir", row.ending_physical_qty],
   ] as const;
+  // Widths only. Every printed number is the server's own decimal.
+  const longest = Math.max(...measures.map(([, value]) => Number(value ?? 0)));
   return (
-    <section className="sheet">
-      <div className="section-head">
-        <h2>Risiko kedaluwarsa {name}</h2>
-        <Status value={row.status} />
-        <p>Proyeksi dari stok, barang masuk, dan prediksi permintaan.</p>
-      </div>
-      <dl className="facts">
-        {facts.map(([label, value], index) => (
-          <div key={label}>
+    <aside className="risk-rail" aria-labelledby="risk-title">
+      <h2 id="risk-title">Risiko {name}</h2>
+      <p className="small muted">Proyeksi {horizon} hari</p>
+      <dl className="measures">
+        {measures.map(([label, value, kind, tone]) => (
+          <div key={kind} className={kind}>
             <dt>{label}</dt>
             <dd
               className={
-                index === 0 && Number(value ?? 0) > 0 ? "risk-text" : undefined
+                value === null ? "absent" : Number(value) > 0 ? "some" : ""
               }
             >
               {quantity(value, row.unit)}
+              {value !== null && longest > 0 && (
+                <Meter
+                  total={longest}
+                  parts={[{ key: kind, value: Number(value), tone }]}
+                />
+              )}
+              {/* The server's status speaks about expiry, not about shortage. */}
+              {kind === "projected" && <Status value={row.status} />}
             </dd>
           </div>
         ))}
       </dl>
-      <DataTable
-        wide
-        caption={`Risiko per batch ${name}`}
-        headers={[
-          "Batas pakai",
-          "Asal stok",
-          "Status",
-          num("Proyeksi kedaluwarsa"),
-          num("Fisik di akhir"),
-          "ID",
-        ]}
-      >
-        {row.batches.map((batch) => (
-          <tr
-            key={`${batch.entity_kind}-${batch.batch_id ?? batch.inbound_id}`}
-          >
-            <td className="nowrap">
-              {batch.expiry_on
-                ? formatDate(batch.expiry_on)
-                : "Tidak diketahui"}
-            </td>
-            <td>
-              {batch.entity_kind === "inbound" ? "Barang masuk" : "Batch"}
-            </td>
-            <td>
-              <Status value={batch.status} />
-            </td>
-            <td className="num">
-              <strong>
-                {quantity(batch.projected_expired_qty, batch.unit)}
-              </strong>
-            </td>
-            <td className="num">
-              {quantity(batch.ending_physical_qty, batch.unit)}
-            </td>
-            <td>
-              <code title={batch.batch_id ?? batch.inbound_id ?? undefined}>
-                {(batch.batch_id ?? batch.inbound_id ?? "").slice(0, 8)}
-              </code>
-            </td>
-          </tr>
+      <dl className="rows">
+        {stock.map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{quantity(value, row.unit)}</dd>
+          </div>
         ))}
-      </DataTable>
-      <details className="disclosure">
-        <summary>Pemenuhan permintaan per hari</summary>
-        <DataTable
-          caption={`Pemenuhan harian ${name}`}
-          headers={[
-            "Tanggal",
-            num("Permintaan"),
-            num("Terpenuhi"),
-            num("Tak terpenuhi"),
-          ]}
-        >
-          {row.daily.map((day) => (
-            <tr key={day.period}>
-              <td>{formatDate(day.period)}</td>
-              <td className="num">{quantity(day.demand_qty, row.unit)}</td>
-              <td className="num">{quantity(day.fulfilled_qty, row.unit)}</td>
-              <td className="num">{quantity(day.unmet_qty, row.unit)}</td>
-            </tr>
-          ))}
-        </DataTable>
-      </details>
-    </section>
+      </dl>
+    </aside>
   );
 }

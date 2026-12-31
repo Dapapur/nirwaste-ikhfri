@@ -2,12 +2,9 @@
 
 import { useState, type FormEvent } from "react";
 import { request } from "@/app/lib/api";
-import {
-  Empty,
-  ErrorNotice,
-  FormField,
-  SuccessNotice,
-} from "@/components/shared/forms";
+import { useWorkspace } from "@/features/workspace/provider";
+import { PageHeader } from "@/components/layout/page-header";
+import { Empty, ErrorNotice, SuccessNotice } from "@/components/shared/forms";
 import { EvidenceLoader } from "@/features/analysis/evidence-loader";
 import type {
   AnalysisProps,
@@ -17,6 +14,7 @@ import type {
 } from "@/features/analysis/types";
 import { useEvidence } from "@/features/analysis/use-evidence";
 import { useIdempotentPost } from "@/features/analysis/use-idempotent-post";
+import { AnalysisToolbar } from "@/features/forecast/analysis-toolbar";
 import { ForecastResults } from "@/features/forecast/forecast-results";
 import { todayJakarta } from "@/lib/format";
 
@@ -27,6 +25,7 @@ export function ForecastWorkspace({
   items,
 }: AnalysisProps) {
   const base = `/api/v1/locations/${encodeURIComponent(locationId)}`;
+  const { pageError } = useWorkspace();
   const evidence = useEvidence(locationId, items);
   const post = useIdempotentPost(csrfToken);
   const [asOf, setAsOf] = useState(todayJakarta);
@@ -72,74 +71,43 @@ export function ForecastWorkspace({
     }
   }
 
+  const hasResult = Boolean(evidence.forecast || evidence.risk);
+  const loader = (
+    <EvidenceLoader
+      forecast={evidence.forecast}
+      risk={evidence.risk}
+      loading={evidence.loading || busy}
+      load={evidence.load}
+    />
+  );
+
   return (
     <>
-      {canWrite && (
-        <form
-          className="analysis-setup"
-          onSubmit={(event) => void createAnalysis(event)}
-        >
-          <FormField label="Tanggal operasional">
-            <input
-              type="date"
-              required
-              value={asOf}
-              onChange={(event) => setAsOf(event.target.value)}
-            />
-          </FormField>
-          <FormField label="Rentang prediksi">
-            <select
-              value={horizon}
-              onChange={(event) => setHorizon(Number(event.target.value))}
-            >
-              {Array.from({ length: 30 }, (_, index) => index + 1).map(
-                (days) => (
-                  <option key={days} value={days}>
-                    {days} hari
-                  </option>
-                ),
-              )}
-            </select>
-          </FormField>
-          <fieldset className="fieldset">
-            <legend>Bahan</legend>
-            <div className="item-checks">
-              {items.map((item) => (
-                <label key={item.item_id}>
-                  <input
-                    type="checkbox"
-                    checked={!excluded.includes(item.item_id)}
-                    onChange={(event) =>
-                      setExcluded((current) =>
-                        event.target.checked
-                          ? current.filter((id) => id !== item.item_id)
-                          : [...current, item.item_id],
-                      )
-                    }
-                  />
-                  {item.name}
-                </label>
-              ))}
-              {!items.length && <span className="muted">Belum ada bahan.</span>}
-            </div>
-          </fieldset>
-          <button
-            className="button primary"
-            disabled={busy || !selected.length}
-          >
-            {busy ? "Menghitung…" : "Hitung prediksi dan risiko"}
-          </button>
-        </form>
-      )}
+      <PageHeader title="Prediksi dan risiko">
+        {canWrite && (
+          <AnalysisToolbar
+            asOf={asOf}
+            horizon={horizon}
+            items={items}
+            excluded={excluded}
+            itemsUnavailable={Boolean(pageError)}
+            busy={busy}
+            onAsOf={setAsOf}
+            onHorizon={setHorizon}
+            onExcluded={setExcluded}
+            onSubmit={(event) => void createAnalysis(event)}
+          />
+        )}
+      </PageHeader>
       <div className="notice-dock">
         <ErrorNotice error={error || evidence.error} />
         <SuccessNotice value={notice} />
       </div>
-      {evidence.loading && !evidence.forecast && !evidence.risk ? (
-        <p className="muted" role="status">
+      {evidence.loading && !hasResult ? (
+        <p className="band muted" role="status">
           Memuat prediksi dan risiko tersimpan…
         </p>
-      ) : evidence.forecast || evidence.risk ? (
+      ) : hasResult ? (
         <div aria-busy={evidence.loading}>
           <ForecastResults
             key={`${evidence.forecast?.forecast_id}-${evidence.risk?.risk_report_id}`}
@@ -148,24 +116,23 @@ export function ForecastWorkspace({
             historical={evidence.historical}
             actualWaste={evidence.actualWaste}
             items={items}
+            loader={loader}
           />
         </div>
       ) : (
-        !evidence.error && (
-          <Empty>
-            Belum ada prediksi untuk data saat ini.{" "}
-            {canWrite
-              ? "Pilih tanggal dan bahan, lalu hitung prediksi pertama."
-              : "Operator lokasi dapat menghitungnya."}
-          </Empty>
+        !evidence.error &&
+        !pageError && (
+          <section className="band">
+            <Empty>
+              Belum ada prediksi untuk data saat ini.{" "}
+              {canWrite
+                ? "Pilih tanggal dan bahan, lalu hitung prediksi pertama."
+                : "Operator lokasi dapat menghitungnya."}
+            </Empty>
+          </section>
         )
       )}
-      <EvidenceLoader
-        forecast={evidence.forecast}
-        risk={evidence.risk}
-        loading={evidence.loading || busy}
-        load={evidence.load}
-      />
+      {!hasResult && <div className="band">{loader}</div>}
     </>
   );
 }

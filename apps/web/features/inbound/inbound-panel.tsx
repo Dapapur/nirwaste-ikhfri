@@ -1,5 +1,7 @@
+import { TruckIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import type { Inbound } from "@/app/lib/api";
+import { ActionSheet } from "@/components/shared/action-sheet";
 import { DataTable, num } from "@/components/shared/data-table";
 import { Dialog } from "@/components/shared/dialog";
 import { Empty, FormField, QuantityInput } from "@/components/shared/forms";
@@ -58,11 +60,100 @@ export function InboundPanel({
   }
 
   return (
-    <div className={`workspace ${canWrite ? "" : "single"}`}>
-      <section className="sheet">
+    <>
+      <section className="band">
         <div className="section-head">
-          <h2>Barang masuk</h2>
-          <p>Barang menjadi stok fisik setelah diterima.</p>
+          <div>
+            <h2>Barang masuk</h2>
+            <p>Barang menjadi stok fisik setelah diterima.</p>
+          </div>
+          {canWrite && (
+            <ActionSheet
+              primary
+              label="Catat barang masuk"
+              title={`Barang masuk ${selected?.name ?? ""}`}
+              icon={TruckIcon}
+            >
+              {(done) => (
+                <form
+                  className="form-stack"
+                  onSubmit={(event) =>
+                    void submit(
+                      event,
+                      "inbound",
+                      `${base}inbound`,
+                      "POST",
+                      (data) => ({
+                        item_id: selectedItem,
+                        supplier_id: data.get("supplier_id") || null,
+                        arrival_on: data.get("arrival_on"),
+                        quantity: data.get("quantity"),
+                        unit: data.get("unit"),
+                        expiry_on: data.get("expiry_on") || null,
+                        status: data.get("status"),
+                        source_id: data.get("source_id"),
+                      }),
+                      "Barang masuk dicatat dan belum menjadi stok fisik.",
+                      done,
+                    )
+                  }
+                >
+                  <FormField label="Pemasok">
+                    <select name="supplier_id" defaultValue="">
+                      <option value="">Tidak diketahui</option>
+                      {suppliers.map((supplier) => (
+                        <option
+                          key={supplier.supplier_id}
+                          value={supplier.supplier_id}
+                        >
+                          {supplier.name}
+                          {supplier.active ? "" : " (nonaktif)"}
+                        </option>
+                      ))}
+                    </select>
+                  </FormField>
+                  <FormField label="Tanggal kedatangan">
+                    <input
+                      key={todayDate}
+                      name="arrival_on"
+                      type="date"
+                      required
+                      defaultValue={todayDate}
+                    />
+                  </FormField>
+                  <div className="field-pair">
+                    <FormField label="Jumlah">
+                      <QuantityInput name="quantity" />
+                    </FormField>
+                    <FormField label="Satuan">
+                      <UnitSelect unit={selected?.unit} />
+                    </FormField>
+                  </div>
+                  <FormField
+                    label="Hari pertama tidak dapat dipakai"
+                    hint="Kosongkan jika tidak diketahui."
+                  >
+                    <input name="expiry_on" type="date" />
+                  </FormField>
+                  <FormField label="Status">
+                    <select name="status">
+                      <option value="confirmed">Terkonfirmasi</option>
+                      <option value="pending">Menunggu</option>
+                    </select>
+                  </FormField>
+                  <FormField label="Sumber data">
+                    <SourceSelect sources={sources} />
+                  </FormField>
+                  <button
+                    className="button primary"
+                    disabled={busy || !selectedItem}
+                  >
+                    {busy ? "Menyimpan…" : "Simpan barang masuk"}
+                  </button>
+                </form>
+              )}
+            </ActionSheet>
+          )}
         </div>
         {inbounds.length ? (
           <DataTable
@@ -123,84 +214,6 @@ export function InboundPanel({
           <Empty>Belum ada barang masuk untuk bahan ini.</Empty>
         )}
       </section>
-      {canWrite && (
-        <aside className="sheet">
-          <h2>Catat barang masuk</h2>
-          <form
-            className="form-stack entry-form"
-            onSubmit={(event) =>
-              void submit(
-                event,
-                "inbound",
-                `${base}inbound`,
-                "POST",
-                (data) => ({
-                  item_id: selectedItem,
-                  supplier_id: data.get("supplier_id") || null,
-                  arrival_on: data.get("arrival_on"),
-                  quantity: data.get("quantity"),
-                  unit: data.get("unit"),
-                  expiry_on: data.get("expiry_on") || null,
-                  status: data.get("status"),
-                  source_id: data.get("source_id"),
-                }),
-                "Barang masuk dicatat dan belum menjadi stok fisik.",
-                refresh,
-              )
-            }
-          >
-            <FormField label="Pemasok">
-              <select name="supplier_id" defaultValue="">
-                <option value="">Tidak diketahui</option>
-                {suppliers.map((supplier) => (
-                  <option
-                    key={supplier.supplier_id}
-                    value={supplier.supplier_id}
-                  >
-                    {supplier.name}
-                    {supplier.active ? "" : " (nonaktif)"}
-                  </option>
-                ))}
-              </select>
-            </FormField>
-            <FormField label="Tanggal kedatangan">
-              <input
-                key={todayDate}
-                name="arrival_on"
-                type="date"
-                required
-                defaultValue={todayDate}
-              />
-            </FormField>
-            <div className="field-pair">
-              <FormField label="Jumlah">
-                <QuantityInput name="quantity" />
-              </FormField>
-              <FormField label="Satuan">
-                <UnitSelect unit={selected?.unit} />
-              </FormField>
-            </div>
-            <FormField
-              label="Hari pertama tidak dapat dipakai"
-              hint="Kosongkan jika tidak diketahui."
-            >
-              <input name="expiry_on" type="date" />
-            </FormField>
-            <FormField label="Status">
-              <select name="status">
-                <option value="confirmed">Terkonfirmasi</option>
-                <option value="pending">Menunggu</option>
-              </select>
-            </FormField>
-            <FormField label="Sumber data">
-              <SourceSelect sources={sources} />
-            </FormField>
-            <button className="button primary" disabled={busy || !selectedItem}>
-              {busy ? "Menyimpan…" : "Simpan barang masuk"}
-            </button>
-          </form>
-        </aside>
-      )}
       <Dialog
         open={receiving !== null}
         title="Terima barang ini?"
@@ -231,6 +244,6 @@ export function InboundPanel({
           </div>
         )}
       </Dialog>
-    </div>
+    </>
   );
 }

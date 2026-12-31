@@ -107,7 +107,7 @@ export function ToolEvidence({
           </DataTable>
         </>
       )}
-      <details>
+      <details className="disclosure">
         <summary>Data lengkap</summary>
         <pre className="raw-json" tabIndex={0} aria-label={`Data ${label}`}>
           {JSON.stringify(value, null, 2)}

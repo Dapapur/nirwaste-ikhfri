@@ -1,3 +1,5 @@
+import { PlusIcon } from "@phosphor-icons/react";
+import { ActionSheet } from "@/components/shared/action-sheet";
 import { DataTable, num } from "@/components/shared/data-table";
 import { Empty, FormField, QuantityInput } from "@/components/shared/forms";
 import { Status } from "@/components/shared/status";
@@ -20,17 +22,119 @@ export function TermsSection({
   setPageError,
   setStatusMessage,
   refresh,
-  loadData,
 }: SharedPage) {
   const selected = items.find((item) => item.item_id === selectedItem);
   const itemTerms = terms.filter((term) => term.item_id === selectedItem);
   const activeTerms = itemTerms.filter((term) => term.active);
   return (
     <>
-      <section className="sheet">
+      <section>
         <div className="section-head">
-          <h2>Syarat pemasok untuk {selected?.name ?? "bahan"}</h2>
-          <p>Satu bahan hanya dapat memiliki satu syarat aktif.</p>
+          <div>
+            <h2>Syarat pemasok untuk {selected?.name ?? "bahan"}</h2>
+            <p>
+              Satu bahan hanya dapat memiliki satu syarat aktif.
+              {canWrite &&
+                activeTerms.length > 0 &&
+                " Ubah atau nonaktifkan syarat ini sebelum menambah yang baru."}
+            </p>
+          </div>
+          {canWrite && !activeTerms.length && (
+            <ActionSheet
+              primary
+              label="Tambah syarat"
+              title="Syarat pemasok baru"
+              icon={PlusIcon}
+            >
+              {(done) => (
+                <form
+                  className="form-stack"
+                  onSubmit={(event) =>
+                    void submit(
+                      event,
+                      "supplier-term",
+                      `${base}supplier-terms`,
+                      "POST",
+                      (data) => ({
+                        item_id: selectedItem,
+                        supplier_id: data.get("supplier_id"),
+                        lead_days: Number(data.get("lead_days")),
+                        pack_qty: data.get("pack_qty"),
+                        min_order_qty: data.get("min_order_qty"),
+                        shelf_life_days: Number(data.get("shelf_life_days")),
+                        unit_cost: Number(data.get("unit_cost")),
+                        source_id: data.get("source_id"),
+                      }),
+                      "Syarat pemasok tercatat.",
+                      done,
+                    )
+                  }
+                >
+                  <FormField label="Pemasok">
+                    <select name="supplier_id" required defaultValue="">
+                      <option value="" disabled>
+                        Pilih pemasok
+                      </option>
+                      {suppliers
+                        .filter((supplier) => supplier.active)
+                        .map((supplier) => (
+                          <option
+                            key={supplier.supplier_id}
+                            value={supplier.supplier_id}
+                          >
+                            {supplier.name}
+                          </option>
+                        ))}
+                    </select>
+                  </FormField>
+                  <FormField label="Waktu tunggu (hari)">
+                    <input
+                      name="lead_days"
+                      type="number"
+                      min="0"
+                      step="1"
+                      required
+                    />
+                  </FormField>
+                  <FormField label="Ukuran kemasan">
+                    <QuantityInput name="pack_qty" />
+                  </FormField>
+                  <FormField label="Minimum pemesanan">
+                    <QuantityInput name="min_order_qty" />
+                  </FormField>
+                  <FormField label="Masa simpan (hari)">
+                    <input
+                      name="shelf_life_days"
+                      type="number"
+                      min="1"
+                      step="1"
+                      required
+                    />
+                  </FormField>
+                  <FormField
+                    label={`Harga per ${selected?.unit ?? "satuan"} (IDR)`}
+                  >
+                    <input
+                      name="unit_cost"
+                      type="number"
+                      min="0"
+                      step="1"
+                      required
+                    />
+                  </FormField>
+                  <FormField label="Sumber data">
+                    <SourceSelect sources={sources} />
+                  </FormField>
+                  <button
+                    className="button primary"
+                    disabled={busy || !selectedItem || activeTerms.length > 0}
+                  >
+                    Tambah syarat
+                  </button>
+                </form>
+              )}
+            </ActionSheet>
+          )}
         </div>
         {itemTerms.length ? (
           <DataTable
@@ -101,103 +205,6 @@ export function TermsSection({
           </Empty>
         )}
       </section>
-      {canWrite && (
-        <aside className="sheet">
-          <h2>Tambah syarat pemasok</h2>
-          {activeTerms.length > 0 ? (
-            <Empty>
-              {selected?.name} sudah memiliki syarat aktif. Ubah syarat itu atau
-              nonaktifkan sebelum menambah yang baru.
-            </Empty>
-          ) : (
-            <form
-              className="form-stack entry-form"
-              onSubmit={(event) =>
-                void submit(
-                  event,
-                  "supplier-term",
-                  `${base}supplier-terms`,
-                  "POST",
-                  (data) => ({
-                    item_id: selectedItem,
-                    supplier_id: data.get("supplier_id"),
-                    lead_days: Number(data.get("lead_days")),
-                    pack_qty: data.get("pack_qty"),
-                    min_order_qty: data.get("min_order_qty"),
-                    shelf_life_days: Number(data.get("shelf_life_days")),
-                    unit_cost: Number(data.get("unit_cost")),
-                    source_id: data.get("source_id"),
-                  }),
-                  "Syarat pemasok tercatat.",
-                  loadData,
-                )
-              }
-            >
-              <FormField label="Pemasok">
-                <select name="supplier_id" required defaultValue="">
-                  <option value="" disabled>
-                    Pilih pemasok
-                  </option>
-                  {suppliers
-                    .filter((supplier) => supplier.active)
-                    .map((supplier) => (
-                      <option
-                        key={supplier.supplier_id}
-                        value={supplier.supplier_id}
-                      >
-                        {supplier.name}
-                      </option>
-                    ))}
-                </select>
-              </FormField>
-              <FormField label="Waktu tunggu (hari)">
-                <input
-                  name="lead_days"
-                  type="number"
-                  min="0"
-                  step="1"
-                  required
-                />
-              </FormField>
-              <FormField label="Ukuran kemasan">
-                <QuantityInput name="pack_qty" />
-              </FormField>
-              <FormField label="Minimum pemesanan">
-                <QuantityInput name="min_order_qty" />
-              </FormField>
-              <FormField label="Masa simpan (hari)">
-                <input
-                  name="shelf_life_days"
-                  type="number"
-                  min="1"
-                  step="1"
-                  required
-                />
-              </FormField>
-              <FormField
-                label={`Harga per ${selected?.unit ?? "satuan"} (IDR)`}
-              >
-                <input
-                  name="unit_cost"
-                  type="number"
-                  min="0"
-                  step="1"
-                  required
-                />
-              </FormField>
-              <FormField label="Sumber data">
-                <SourceSelect sources={sources} />
-              </FormField>
-              <button
-                className="button primary"
-                disabled={busy || !selectedItem || activeTerms.length > 0}
-              >
-                Tambah syarat
-              </button>
-            </form>
-          )}
-        </aside>
-      )}
     </>
   );
 }

@@ -1,6 +1,7 @@
 import {
   CheckCircleIcon,
   ClockIcon,
+  HourglassMediumIcon,
   MinusCircleIcon,
   QuestionIcon,
   WarningIcon,
@@ -24,19 +25,19 @@ const tones = {
   },
   attention: {
     icon: ClockIcon,
-    values: ["pending", "partial", "stale", "outside_horizon"],
-  },
-  risk: {
-    icon: WarningIcon,
     values: [
-      "rejected",
-      "expired",
-      "at_risk",
-      "already_expired",
-      "blocked",
+      "pending",
+      "partial",
+      "stale",
+      "outside_horizon",
       "no_feasible_positive_order",
     ],
   },
+  risk: {
+    icon: WarningIcon,
+    values: ["rejected", "expired", "already_expired", "blocked"],
+  },
+  projected: { icon: HourglassMediumIcon, values: ["at_risk"] },
   neutral: { icon: MinusCircleIcon, values: ["unavailable", "inactive"] },
 } as const;
 

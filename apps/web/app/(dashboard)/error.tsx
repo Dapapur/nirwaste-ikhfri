@@ -7,8 +7,8 @@ export default function DashboardError({
   reset: () => void;
 }) {
   return (
-    <section className="sheet form-stack" role="alert">
-      <h2>Halaman belum dapat ditampilkan</h2>
+    <section className="band form-stack" role="alert">
+      <h1>Halaman belum dapat ditampilkan</h1>
       <p className="muted">
         Data yang sudah tersimpan tidak berubah. Muat ulang untuk mencoba lagi.
       </p>

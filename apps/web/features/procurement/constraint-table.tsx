@@ -1,5 +1,6 @@
 import type { Item } from "@/app/lib/api";
 import { DataTable } from "@/components/shared/data-table";
+import { IngredientName } from "@/components/shared/ingredient";
 
 type Values = Record<string, string>;
 
@@ -35,8 +36,7 @@ export function ConstraintTable({
         {items.map((item) => (
           <tr key={item.item_id}>
             <th scope="row">
-              {item.name}
-              <small>{item.unit}</small>
+              <IngredientName name={`${item.name} (${item.unit})`} size={26} />
             </th>
             <td>
               <select

@@ -1,3 +1,4 @@
+import type { Metric } from "@/features/metrics/metrics";
 import type { Dispatch, FormEvent, SetStateAction } from "react";
 import type {
   Batch,
@@ -10,17 +11,7 @@ import type {
   SupplierTerm,
 } from "@/app/lib/api";
 
-export type Metrics = {
-  metrics: {
-    name: string;
-    value: string | number | null;
-    unit: string;
-    status: string;
-    provenance: Record<string, string | null>;
-    limitations: string[];
-    item_id?: string;
-  }[];
-};
+export type Metrics = { metrics: Metric[] };
 
 export type SharedPage = {
   base: string;
@@ -94,7 +85,7 @@ export type WasteProps = Pick<
   | "submit"
   | "refresh"
   | "todayDate"
->;
+> & { pageLoading: boolean };
 
 export type WorkspaceContextValue = {
   pathname: string;

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
-type Header = string | { label: string; numeric: true };
+type Header =
+  string | { label: string; numeric?: boolean; content?: ReactNode };
 
 /** Use `wide` when the columns need horizontal scrolling on small screens. */
 export function DataTable({
@@ -25,14 +26,15 @@ export function DataTable({
         <thead>
           <tr>
             {headers.map((header) => {
-              const label = typeof header === "string" ? header : header.label;
+              const column =
+                typeof header === "string" ? { label: header } : header;
               return (
                 <th
-                  key={label}
+                  key={column.label}
                   scope="col"
-                  className={typeof header === "string" ? undefined : "num"}
+                  className={column.numeric ? "num" : undefined}
                 >
-                  {label}
+                  {column.content ?? column.label}
                 </th>
               );
             })}

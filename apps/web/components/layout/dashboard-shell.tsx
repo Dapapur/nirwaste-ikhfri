@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
-import { ListIcon } from "@phosphor-icons/react";
+import { ListIcon, XIcon } from "@phosphor-icons/react";
 import { useWorkspace } from "@/features/workspace/provider";
-import { formatDate } from "@/lib/format";
-import { LoginScreen } from "./login-screen";
+import { LoginScreen, type DemoPasswords } from "./login-screen";
+import { ContextBar } from "@/components/layout/context-bar";
+import { PageHeader } from "@/components/layout/page-header";
 import { PrimaryNavigation } from "@/components/layout/primary-navigation";
 import { Empty, ErrorNotice, SuccessNotice } from "@/components/shared/forms";
 
@@ -19,16 +20,22 @@ const pageTitle: Record<string, string> = {
   "/agent": "Asisten AI",
 };
 
-export function DashboardShell({ children }: { children: ReactNode }) {
+export function DashboardShell({
+  children,
+  demoPasswords,
+}: {
+  children: ReactNode;
+  demoPasswords?: DemoPasswords;
+}) {
   const {
     pathname,
     session,
     loadingSession,
     selectedLocation,
     statusMessage,
+    setStatusMessage,
     pageError,
     pageLoading,
-    todayDate,
   } = useWorkspace();
   const [mobileNav, setMobileNav] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -61,18 +68,17 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         <Image
           src="/logo/nirwaste-mark.svg"
           alt=""
-          width={52}
-          height={52}
+          width={36}
+          height={36}
           loading="eager"
         />
-        <h1>NIRWASTE</h1>
         <p className="muted small" role="status">
           Memeriksa sesi…
         </p>
       </main>
     );
 
-  if (!session) return <LoginScreen />;
+  if (!session) return <LoginScreen demoPasswords={demoPasswords} />;
 
   return (
     <>
@@ -83,7 +89,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
       <div className="main-frame" inert={mobileNav}>
         <header className="mobile-bar">
           <Image
-            src="/logo/nirwaste-lockup-white.svg"
+            src="/logo/nirwaste-lockup.svg"
             alt="NIRWASTE"
             width={124}
             height={19}
@@ -99,23 +105,32 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           </button>
         </header>
         <main id="main-content" className="content" tabIndex={-1}>
-          <div className="page-head">
-            <h1>{pageTitle[pathname] ?? "Ringkasan"}</h1>
-            <p role="status">
-              {pageLoading
-                ? "Memuat data tersimpan…"
-                : todayDate && formatDate(todayDate, "full")}
-            </p>
-          </div>
           <div className="notice-dock">
             <ErrorNotice error={pageError} />
-            <SuccessNotice value={statusMessage} />
+            {statusMessage && (
+              <div className="dismissible">
+                <SuccessNotice value={statusMessage} />
+                <button
+                  className="icon-button"
+                  aria-label="Tutup pemberitahuan"
+                  onClick={() => setStatusMessage("")}
+                >
+                  <XIcon size={18} aria-hidden="true" />
+                </button>
+              </div>
+            )}
           </div>
+          <ContextBar />
           {!pageLoading && !selectedLocation ? (
-            <Empty>
-              Akun ini belum memiliki lokasi. Hubungi administrator untuk
-              mendapatkan akses.
-            </Empty>
+            <>
+              <PageHeader title={pageTitle[pathname] ?? "Ringkasan"} />
+              <section className="band">
+                <Empty>
+                  Akun ini belum memiliki lokasi. Hubungi administrator untuk
+                  mendapatkan akses.
+                </Empty>
+              </section>
+            </>
           ) : (
             children
           )}

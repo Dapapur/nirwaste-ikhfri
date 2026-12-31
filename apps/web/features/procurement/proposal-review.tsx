@@ -47,30 +47,22 @@ export function ProposalReview({
   const [action, setAction] = useState<DecisionAction | null>(null);
   if (!proposals.length && !proposal)
     return loading ? (
-      <p className="muted" role="status">
+      <p className="band muted" role="status">
         Memuat proposal…
       </p>
     ) : (
-      <Empty>
-        Belum ada proposal di lokasi ini.{" "}
-        {canWrite && "Buka Susun rencana untuk membuat proposal pertama."}
-      </Empty>
+      <section className="band">
+        <Empty>
+          Belum ada proposal di lokasi ini.{" "}
+          {canWrite && "Buka Susun rencana untuk membuat proposal pertama."}
+        </Empty>
+      </section>
     );
 
   return (
-    <div className="review">
-      <section className="block">
-        <div className="section-head">
-          <h2>Proposal</h2>
-          <button
-            className="link-button small"
-            onClick={() => void reload()}
-            disabled={busy || loading}
-          >
-            Muat ulang
-          </button>
-        </div>
-        <div className="picker">
+    <>
+      <section className="band proposal-bar" aria-label="Daftar proposal">
+        <div className="proposal-strip">
           {proposals.map((row) => (
             <button
               key={row.proposal_id}
@@ -80,54 +72,79 @@ export function ProposalReview({
             >
               <Status value={row.status} />
               <small title={row.proposal_id}>
-                {row.proposal_id.slice(0, 8)}, dibuat{" "}
-                {formatInstant(row.created_at)}
+                {formatInstant(row.created_at)}, {row.proposal_id.slice(0, 8)}
               </small>
             </button>
           ))}
         </div>
+        <button
+          className="link-button"
+          onClick={() => void reload()}
+          disabled={busy || loading}
+        >
+          Muat ulang
+        </button>
       </section>
-      {!proposal &&
-        (loading ? (
-          <p className="muted" role="status">
-            Memuat detail proposal…
-          </p>
-        ) : (
-          <Empty>Pilih proposal untuk melihat rinciannya.</Empty>
-        ))}
-      {proposal && (
-        <section className="sheet proposal" aria-busy={loading}>
-          <div className="section-head">
-            <h2>
-              Rencana{" "}
-              {plan
-                ? `${formatDate(plan.cutoff)}, ${plan.horizon_days} hari`
-                : "pengadaan"}
-            </h2>
-            <Status value={proposal.status} />
-          </div>
-          {plan && (
-            <>
-              <div className="proposal-top">
-                <BudgetSummary plan={plan} />
-                <dl className="facts">
-                  <div>
-                    <dt>Berlaku sampai</dt>
-                    <dd>{formatInstant(proposal.expires_at)}</dd>
-                  </div>
-                  <div>
-                    <dt>Prediksi</dt>
-                    <dd>
-                      {plan.forecasts.map(modelLabel).join(", ") ||
-                        "Tidak tersedia"}
-                    </dd>
-                  </div>
-                </dl>
-              </div>
-              <PlanLines plan={plan} {...context} />
-            </>
+      {!proposal && (
+        <section className="band">
+          {loading ? (
+            <p className="muted" role="status">
+              Memuat detail proposal…
+            </p>
+          ) : (
+            <Empty>Pilih proposal untuk melihat rinciannya.</Empty>
           )}
-          <div className="decision-bar">
+        </section>
+      )}
+      {proposal && (
+        <section className="band review" aria-busy={loading}>
+          <article>
+            <div className="section-head">
+              <h2>
+                Rencana{" "}
+                {plan
+                  ? `${formatDate(plan.cutoff)}, ${plan.horizon_days} hari`
+                  : "pengadaan"}
+              </h2>
+            </div>
+            {plan && <PlanLines plan={plan} {...context} />}
+            <EvidenceRefs
+              title="Bukti lengkap proposal"
+              refs={[
+                [
+                  "Proposal",
+                  `${proposal.proposal_id} (versi ${proposal.version})`,
+                ],
+                ["Rencana", proposal.plan_id],
+                ["Snapshot", proposal.snapshot_id],
+                ["Laporan risiko", proposal.risk_report_id],
+                ["Revisi lokasi", String(proposal.location_revision)],
+                ...(plan?.forecasts.map((row): [string, string] => [
+                  "Prediksi",
+                  row.forecast_id,
+                ]) ?? []),
+              ]}
+              raw={proposal.evidence}
+            />
+          </article>
+          <aside className="decision-rail" aria-label="Keputusan">
+            <Status value={proposal.status} />
+            {plan && <BudgetSummary plan={plan} itemName={context.itemName} />}
+            <dl className="facts">
+              <div>
+                <dt>Berlaku sampai</dt>
+                <dd>{formatInstant(proposal.expires_at)}</dd>
+              </div>
+              {plan && (
+                <div>
+                  <dt>Prediksi</dt>
+                  <dd>
+                    {plan.forecasts.map(modelLabel).join(", ") ||
+                      "Tidak tersedia"}
+                  </dd>
+                </div>
+              )}
+            </dl>
             <p>
               {closedReason[proposal.status] ??
                 (canWrite
@@ -137,38 +154,20 @@ export function ProposalReview({
             {canWrite && proposal.status === "pending" && plan && (
               <div className="actions">
                 <button
-                  className="button destructive"
-                  onClick={() => setAction("reject")}
-                >
-                  Tolak…
-                </button>
-                <button
                   className="button primary"
                   onClick={() => setAction("approve")}
                 >
                   Setujui…
                 </button>
+                <button
+                  className="button destructive"
+                  onClick={() => setAction("reject")}
+                >
+                  Tolak…
+                </button>
               </div>
             )}
-          </div>
-          <EvidenceRefs
-            title="Bukti lengkap proposal"
-            refs={[
-              [
-                "Proposal",
-                `${proposal.proposal_id} (versi ${proposal.version})`,
-              ],
-              ["Rencana", proposal.plan_id],
-              ["Snapshot", proposal.snapshot_id],
-              ["Laporan risiko", proposal.risk_report_id],
-              ["Revisi lokasi", String(proposal.location_revision)],
-              ...(plan?.forecasts.map((row): [string, string] => [
-                "Prediksi",
-                row.forecast_id,
-              ]) ?? []),
-            ]}
-            raw={proposal.evidence}
-          />
+          </aside>
           <DecisionDialog
             action={action}
             plan={plan}
@@ -182,6 +181,6 @@ export function ProposalReview({
           />
         </section>
       )}
-    </div>
+    </>
   );
 }

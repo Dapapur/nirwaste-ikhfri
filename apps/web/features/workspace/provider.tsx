@@ -176,8 +176,14 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     [session],
   );
 
+  // Only the newest load may apply its result. Without this, changing the
+  // ingredient during a reload lets two loads undo each other's selection.
+  const loadVersion = useRef(0);
+  const latestLoad = useRef<() => Promise<void>>(async () => {});
   const loadData = useCallback(async () => {
     if (!session || !selectedLocation || !todayDate || !from || !to) return;
+    const version = ++loadVersion.current;
+    const stale = () => version !== loadVersion.current;
     setPageLoading(true);
     setPageError("");
     const base = endpoint(selectedLocation, "");
@@ -187,6 +193,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         request<ItemPage>(`${base}items?limit=100`),
         request<SupplierPage>(`${base}suppliers?limit=100`),
       ]);
+      if (stale()) return;
       setSources(sourcePage.items);
       setItems(itemPage.items);
       setSuppliers(supplierPage.items);
@@ -201,15 +208,18 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
             `${base}supplier-terms?item_id=${chosenItem}`,
           )
         : { items: [] };
+      if (stale()) return;
       setTerms(fetchedTerms.items);
       if (chosenItem && ["/inventory", "/waste"].includes(pathname)) {
         const batchPage = await request<BatchPage>(
           `${base}inventory/batches?item_id=${chosenItem}&limit=100`,
         );
+        if (stale()) return;
         setBatches(batchPage.items);
         const inboundPage = await request<InboundPage>(
           `${base}inbound?item_id=${chosenItem}&limit=100`,
         );
+        if (stale()) return;
         setInbounds(inboundPage.items);
       } else {
         setBatches([]);
@@ -223,35 +233,36 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
           limit: "50",
         });
         const demandPage = await request<DemandPage>(`${base}demand?${query}`);
+        if (stale()) return;
         setDemand(demandPage.items);
         setNextCursor(demandPage.next_cursor);
       } else {
         setDemand([]);
         setNextCursor(null);
       }
-      if (
-        itemPage.items.length &&
-        ["/inventory", "/waste"].includes(pathname)
-      ) {
+      if (itemPage.items.length && pathname === "/waste") {
         const query = new URLSearchParams({
           from: todayDate,
           to: todayDate,
         });
         if (chosenItem) query.append("item_ids", chosenItem);
         const result = await request<Metrics>(`${base}metrics?${query}`);
+        if (stale()) return;
         setMetrics(result.metrics);
       } else setMetrics([]);
     } catch (error) {
+      if (stale()) return;
       if (error instanceof ApiError && error.status === 401) {
         setSession(null);
         setLoginError("Sesi berakhir. Silakan masuk kembali.");
       } else setPageError(getError(error));
     } finally {
-      setPageLoading(false);
+      if (!stale()) setPageLoading(false);
     }
   }, [session, selectedLocation, pathname, from, to, selectedItem, todayDate]);
 
   useEffect(() => {
+    latestLoad.current = loadData;
     queueMicrotask(() => {
       void loadData();
     });
@@ -321,7 +332,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       setStatusMessage(success);
       form.reset();
       await after?.();
-      await loadData();
+      await latestLoad.current();
     } catch (error) {
       setPageError(getError(error));
     } finally {
@@ -372,7 +383,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         `Impor diterima: ${result.inserted_count} catatan baru, ${result.duplicate_count} duplikat.`,
       );
       form.reset();
-      await loadData();
+      await latestLoad.current();
     } catch (error) {
       setPageError(getError(error));
     } finally {
@@ -381,7 +392,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   }
 
   const base = selectedLocation ? endpoint(selectedLocation, "") : "";
-  const refresh = async () => loadData();
+  const refresh = async () => latestLoad.current();
   const value: WorkspaceContextValue = {
     pathname,
     session,

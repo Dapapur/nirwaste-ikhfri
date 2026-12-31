@@ -1,0 +1,1 @@
+"""NIRWASTE API package."""

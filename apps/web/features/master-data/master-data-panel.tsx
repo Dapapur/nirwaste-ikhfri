@@ -11,8 +11,9 @@ export function MasterDataPanel(props: SharedPage) {
     "items" | "suppliers" | "terms" | "sources"
   >("items");
   return (
-    <>
+    <div className="band settings">
       <Segmented
+        stacked
         legend="Jenis data master"
         hideLegend
         name="master-section"
@@ -25,12 +26,12 @@ export function MasterDataPanel(props: SharedPage) {
           ["sources", "Sumber data"],
         ]}
       />
-      <div className={`workspace ${props.canWrite ? "" : "single"}`}>
+      <div>
         {section === "items" && <ItemsSection {...props} />}
         {section === "suppliers" && <SuppliersSection {...props} />}
         {section === "terms" && <TermsSection {...props} />}
         {section === "sources" && <SourcesSection {...props} />}
       </div>
-    </>
+    </div>
   );
 }

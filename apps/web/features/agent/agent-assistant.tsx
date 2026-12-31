@@ -1,8 +1,19 @@
 "use client";
 
 import Link from "next/link";
+import {
+  ChartBarIcon,
+  ClipboardTextIcon,
+  HourglassMediumIcon,
+  PackageIcon,
+  ShoppingCartIcon,
+  SparkleIcon,
+  TrendUpIcon,
+  type Icon,
+} from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { ApiError, request, type Item } from "@/app/lib/api";
+import { PageHeader } from "@/components/layout/page-header";
 import {
   Empty,
   ErrorNotice,
@@ -33,6 +44,15 @@ const prompts = {
 /** The wire message prefixes validated limits; people only see what they wrote. */
 const ownWords = (message: string) =>
   message.split("\n\nUser request: ").pop() ?? message;
+
+const toolIcons: Record<string, Icon> = {
+  get_inventory: PackageIcon,
+  forecast_demand: TrendUpIcon,
+  analyze_waste_risk: HourglassMediumIcon,
+  recommend_procurement: ShoppingCartIcon,
+  get_metrics: ChartBarIcon,
+  create_proposal: ClipboardTextIcon,
+};
 
 export function AgentAssistant({
   actorId,
@@ -231,26 +251,35 @@ export function AgentAssistant({
 
   if (!canWrite)
     return (
-      <Empty>
-        Asisten hanya dapat dijalankan oleh operator lokasi. Anda tetap dapat
-        membaca{" "}
-        <Link className="text-link" href="/forecast">
-          prediksi dan risiko
-        </Link>{" "}
-        serta{" "}
-        <Link className="text-link" href="/procurement">
-          proposal pengadaan
-        </Link>
-        .
-      </Empty>
+      <>
+        <PageHeader title="Asisten AI" />
+        <section className="band">
+          <Empty>
+            Asisten hanya dapat dijalankan oleh operator lokasi. Anda tetap
+            dapat membaca{" "}
+            <Link className="text-link" href="/forecast">
+              prediksi dan risiko
+            </Link>{" "}
+            serta{" "}
+            <Link className="text-link" href="/procurement">
+              proposal pengadaan
+            </Link>
+            .
+          </Empty>
+        </section>
+      </>
     );
 
   const locked = busy || recoveryRequest !== null;
   return (
-    <div className="agent">
-      <section className="agent-ask" aria-label="Permintaan">
-        <h2>Tanyakan kondisi bahan. Keputusan tetap di tangan Anda.</h2>
-        <form className="form-stack" onSubmit={(event) => void submit(event)}>
+    <>
+      <PageHeader title="Asisten AI">
+        <p className="muted">
+          Asisten memeriksa data lokasi. Keputusan tetap di tangan Anda.
+        </p>
+      </PageHeader>
+      <section className="band" aria-label="Permintaan">
+        <form className="command" onSubmit={(event) => void submit(event)}>
           <Segmented
             legend="Tujuan"
             name="agent-mode"
@@ -262,70 +291,97 @@ export function AgentAssistant({
               ["proposal", "Siapkan proposal"],
             ]}
           />
-          <FormField label="Permintaan">
+
+          <div className="command-box">
             <textarea
+              aria-label="Permintaan"
+              placeholder="Tulis yang perlu diperiksa"
               value={message}
               onChange={(event) => setMessage(event.target.value)}
               maxLength={3500}
-              rows={4}
+              rows={3}
               required
               disabled={locked}
             />
-          </FormField>
-          {!message && !locked && (
-            <div className="prompts">
-              {prompts[mode].map((prompt) => (
+            <div className="command-foot">
+              <div className="prompts">
+                {!message &&
+                  !locked &&
+                  prompts[mode].map((prompt) => (
+                    <button
+                      key={prompt}
+                      type="button"
+                      className="link-button"
+                      onClick={() => setMessage(prompt)}
+                    >
+                      {prompt}
+                    </button>
+                  ))}
+              </div>
+              {!(recoveryRequest && !busy) && (
                 <button
-                  key={prompt}
-                  type="button"
-                  className="link-button"
-                  onClick={() => setMessage(prompt)}
+                  className="button primary"
+                  disabled={
+                    busy ||
+                    !message.trim() ||
+                    (mode === "proposal" &&
+                      (!validPriority ||
+                        !validBounds ||
+                        !validBudget ||
+                        !validHorizon))
+                  }
                 >
-                  {prompt}
+                  {busy
+                    ? "Memeriksa…"
+                    : mode === "proposal"
+                      ? "Siapkan proposal"
+                      : "Jalankan analisis"}
                 </button>
-              ))}
+              )}
             </div>
-          )}
+          </div>
           {mode === "proposal" && (
-            <fieldset className="fieldset form-stack" disabled={locked}>
+            <fieldset className="fieldset limits" disabled={locked}>
               <legend>Batas dari operator</legend>
-              <div className="field-pair">
-                <FormField label="Tanggal operasional">
-                  <input
-                    type="date"
-                    value={asOf}
-                    required
-                    onChange={(event) => setAsOf(event.target.value)}
-                  />
-                </FormField>
-                <FormField label="Rentang (1 sampai 30 hari)">
+              <div className="form-stack">
+                <div className="field-pair">
+                  <FormField label="Tanggal operasional">
+                    <input
+                      type="date"
+                      value={asOf}
+                      required
+                      onChange={(event) => setAsOf(event.target.value)}
+                    />
+                  </FormField>
+                  <FormField label="Rentang (1 sampai 30 hari)">
+                    <input
+                      type="number"
+                      min="1"
+                      max="30"
+                      value={horizon}
+                      required
+                      onChange={(event) => setHorizon(event.target.value)}
+                    />
+                  </FormField>
+                </div>
+                <FormField label="Anggaran maksimum (IDR)">
                   <input
                     type="number"
-                    min="1"
-                    max="30"
-                    value={horizon}
+                    min="0"
+                    step="1"
+                    value={budget}
                     required
-                    onChange={(event) => setHorizon(event.target.value)}
+                    onChange={(event) => setBudget(event.target.value)}
                   />
                 </FormField>
               </div>
-              <FormField label="Anggaran maksimum (IDR)">
-                <input
-                  type="number"
-                  min="0"
-                  step="1"
-                  value={budget}
-                  required
-                  onChange={(event) => setBudget(event.target.value)}
-                />
-              </FormField>
               <ConstraintTable
                 {...{ items, priority, setPriority, bounds, setBounds }}
               />
             </fieldset>
           )}
           <ErrorNotice error={error} />
-          {recoveryRequest && !busy ? (
+          {recoveryRequest && !busy && (
             <div className="form-stack" role="status">
               <p>
                 Hasil permintaan sebelumnya belum diterima. Memeriksanya tidak
@@ -339,31 +395,17 @@ export function AgentAssistant({
                 Periksa permintaan sebelumnya
               </button>
             </div>
-          ) : (
-            <button
-              className="button primary"
-              disabled={
-                busy ||
-                !message.trim() ||
-                (mode === "proposal" &&
-                  (!validPriority ||
-                    !validBounds ||
-                    !validBudget ||
-                    !validHorizon))
-              }
-            >
-              {busy
-                ? "Memeriksa…"
-                : mode === "proposal"
-                  ? "Siapkan proposal"
-                  : "Jalankan analisis"}
-            </button>
           )}
         </form>
       </section>
-      <section aria-label="Hasil" aria-busy={busy}>
-        {sent && <p className="turn">{sent}</p>}
-        <div className="answer" aria-live="polite">
+      <section className="band" aria-label="Hasil" aria-busy={busy}>
+        {sent && (
+          <p className="asked">
+            <strong>Permintaan Anda</strong>
+            {sent}
+          </p>
+        )}
+        <div aria-live="polite">
           {busy ? (
             <p role="status">
               Asisten sedang memeriksa data lokasi. Langkahnya tampil setelah
@@ -379,17 +421,21 @@ export function AgentAssistant({
             !sent && (
               <>
                 <h2>Yang dapat diperiksa asisten</h2>
-                <ul className="plain-list">
-                  {Object.values(toolLabels).map(([label, detail]) => (
-                    <li key={label}>
-                      <span>
-                        {label}
-                        <small>{detail}</small>
-                      </span>
-                    </li>
-                  ))}
+                <ul className="tool-index">
+                  {Object.entries(toolLabels).map(([tool, [label, detail]]) => {
+                    const ToolIcon = toolIcons[tool] ?? SparkleIcon;
+                    return (
+                      <li key={tool}>
+                        <ToolIcon size={22} aria-hidden="true" />
+                        <span>
+                          {label}
+                          <small>{detail}</small>
+                        </span>
+                      </li>
+                    );
+                  })}
                 </ul>
-                <p className="muted">
+                <p className="muted small">
                   Asisten tidak dapat menyetujui proposal, mengirim pesanan,
                   atau membayar.
                 </p>
@@ -398,6 +444,6 @@ export function AgentAssistant({
           )}
         </div>
       </section>
-    </div>
+    </>
   );
 }

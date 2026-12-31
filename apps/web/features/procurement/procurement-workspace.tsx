@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, request } from "@/app/lib/api";
+import { PageHeader } from "@/components/layout/page-header";
 import { ErrorNotice, SuccessNotice } from "@/components/shared/forms";
 import { Tabs } from "@/components/shared/tabs";
 import type {
@@ -262,6 +263,7 @@ export function ProcurementWorkspace({
   );
   return (
     <>
+      <PageHeader title="Pengadaan" />
       <div className="notice-dock">
         <ErrorNotice error={error} />
         <SuccessNotice value={notice} />

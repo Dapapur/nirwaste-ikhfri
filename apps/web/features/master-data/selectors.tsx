@@ -1,3 +1,5 @@
+import { IngredientThumb } from "@/components/shared/ingredient";
+import { FormField } from "@/components/shared/forms";
 import type { Item, Source } from "@/app/lib/api";
 import { provenanceLabel } from "@/lib/labels";
 
@@ -49,5 +51,53 @@ export function UnitSelect({ unit = "kg" }: { unit?: Item["unit"] }) {
       <option value="L">L</option>
       <option value="count">count</option>
     </select>
+  );
+}
+
+const PICKER_LIMIT = 8;
+
+/** Pictures while the list is short enough to scan, a select after that. */
+export function ItemPicker({
+  items,
+  value,
+  onChange,
+  flagged = [],
+}: {
+  items: Item[];
+  value: string;
+  onChange: (value: string) => void;
+  /** Ingredients the server projects expiry for. */
+  flagged?: string[];
+}) {
+  if (!items.length || items.length > PICKER_LIMIT)
+    return (
+      <div className="toolbar">
+        <FormField label="Bahan" wide>
+          <ItemSelect items={items} value={value} onChange={onChange} />
+        </FormField>
+      </div>
+    );
+  return (
+    <fieldset className="fieldset item-picker">
+      <legend className="sr-only">Bahan</legend>
+      {items.map((item) => (
+        <label key={item.item_id}>
+          <input
+            type="radio"
+            name="item-picker"
+            value={item.item_id}
+            checked={item.item_id === value}
+            onChange={() => onChange(item.item_id)}
+          />
+          <IngredientThumb name={item.name} size={22} />
+          {item.name}
+          {flagged.includes(item.item_id) && (
+            <i title="Ada proyeksi kedaluwarsa">
+              <span className="sr-only">, ada proyeksi kedaluwarsa</span>
+            </i>
+          )}
+        </label>
+      ))}
+    </fieldset>
   );
 }

@@ -132,23 +132,47 @@ uv run --locked python -m api.provision --reset-existing \
    docker compose exec -T postgres createdb -U nirwaste nirwaste_demo
    ```
 
-3. **`apps/api`** — in a dedicated shell, export `TEST_DATABASE_URL` for `nirwaste_demo` and `NW016R_DEVELOPMENT_DATABASE_URL` for the distinct local development database. Keep the normal development settings in `.env`. Verify the live identity and engine target before applying migrations and provisioning the demo operator.
+3. **`apps/api`** — in a dedicated shell, export `TEST_DATABASE_URL` for `nirwaste_demo` and `NW016R_DEVELOPMENT_DATABASE_URL` for the distinct local development database. Keep the normal development settings in `.env`. Verify the live identity and engine target before applying migrations and provisioning the demo accounts.
 
    ```sh
    uv run --locked python tests/verify_database.py &&
      DATABASE_URL="$TEST_DATABASE_URL" uv run --locked alembic upgrade head &&
-     DATABASE_URL="$TEST_DATABASE_URL" uv run --locked python -m api.provision \
-       --email demo-operator@example.test --location "Synthetic demo" --role operator
+     uv run --locked python -m api.provision --ensure-local-demo \
+       --email demo@nirwaste.com --location "NIRWASTE Demo Kitchen" --role operator &&
+     uv run --locked python -m api.provision --ensure-local-demo \
+       --email viewer@nirwaste.com --location "NIRWASTE Demo Kitchen" --role viewer
    ```
 
-4. Still in **`apps/api`**, start the API with `DATABASE_URL="$TEST_DATABASE_URL"` prefixed to the Uvicorn command above, after freeing its port. Use the frontend from [Getting started](#getting-started) to sign in. Retrieve the public location UUID from the signed-in browser's `GET /api/session` response and supply it below.
+4. From **`apps/api`**, pass the location UUID printed by provisioning and enter the operator password when prompted.
 
    ```sh
    uv run --locked python -m api.demo_data \
-     --location-id '<public-location-uuid>' --email demo-operator@example.test
+     --location-id '<public-location-uuid>' --email demo@nirwaste.com
    ```
 
-   Enter the existing demo operator password at the prompt. The guard checks both live database identities before preparing the scenario. Run this workflow only against dedicated local demo resources and keep it separate from development, quality verification, and production. The CLI verifies the reference bundle, prepares 120 days of synthetic history and current Jakarta-dated stock and inbound, and supports matching same-day reruns. Evaluation observations stay out of forecast inputs. Follow the [demonstration checklist](docs/operations/DEMO_AND_RELEASE.md) for the operator workflow.
+   The CLI verifies the seed-42 bundle and prepares 120 days of synthetic demand, current Jakarta-dated batches, expiry risk inputs, and confirmed inbound. Evaluation observations stay out of forecast inputs. Matching same-day reruns preserve existing accounts and operational data. A different operational date requires a fresh isolated rehearsal rather than reseeding over prior data.
+
+5. In the same **`apps/api`** shell, start the demo API. Use separate ports to keep development and the quality gate independent.
+
+   ```sh
+   DATABASE_URL="$TEST_DATABASE_URL" uv run --locked uvicorn api.main:app \
+     --host 127.0.0.1 --port 8001
+   ```
+
+6. From **`apps/web`**, start the demo frontend. To show the account disclosure, add `NIRWASTE_LOCAL_DEMO=1` and both demo password values to the ignored `.env.local` using the names in [the frontend template](apps/web/.env.example). The disclosure is disabled by default and available only under `next dev`.
+
+   ```sh
+   API_INTERNAL_URL=http://127.0.0.1:8001 bun run dev --hostname 127.0.0.1 --port 3001
+   ```
+
+   Open [http://127.0.0.1:3001](http://127.0.0.1:3001). These **public local-demo credentials** belong only in the isolated demo.
+
+   | Account | Email | Password | Access |
+   | --- | --- | --- | --- |
+   | Demo Operator | `demo@nirwaste.com` | `NirwasteDemo2026!` | Manage data and decide proposals |
+   | Demo Viewer | `viewer@nirwaste.com` | `NirwasteViewer2026!` | Read the shared location |
+
+Remove the three demo variables and restart Next.js to hide the disclosure. See the [demo guide](docs/operations/DEMO_AND_RELEASE.md#reusable-local-demo) to rehearse and retire the accounts.
 
 ## System architecture
 

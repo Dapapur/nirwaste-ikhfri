@@ -25,7 +25,7 @@ export function EvidenceLoader({
     <details className="disclosure">
       <summary>Muat bukti lain dengan ID</summary>
       <form
-        className="filters"
+        className="toolbar"
         key={`${forecast?.forecast_id}-${risk?.risk_report_id}`}
         onSubmit={submit}
       >

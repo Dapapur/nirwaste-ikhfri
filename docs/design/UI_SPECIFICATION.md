@@ -19,10 +19,10 @@ Sidebar labels: Ringkasan, Persediaan, Permintaan, Prediksi & Risiko, Pengadaan,
 
 ## Screen contracts
 ### Overview
-Show actual waste for selected period, projected expiry waste for analysis horizon, pending proposals and stock risk summary. Render different provenance and time windows explicitly. Chart: observed and forecast demand for a selected item. Primary action opens analysis workspace. Never calculate business KPIs in browser. API: GET /metrics, /inventory/batches, /proposals, /demand and the persisted forecast/risk read routes in API_CONTRACT.
+Location-wide operational summary; no ingredient selection. Show the operational status, number of ingredient types, ingredients that are expired, expiring tomorrow, projected to expire or projected short, usable against physical stock per ingredient, pending proposals, estimated cost and remaining budget, and recorded waste for the selected period. Order priorities by urgency and link each to the page that handles it. Render provenance and time windows explicitly. Never calculate business KPIs or sum quantities across ingredients in the browser; counting ingredients with a server-reported value is allowed. API: GET /metrics, /risk-reports/{id} and /procurement-plans/{id}, the last two through the IDs in metric provenance.
 
 ### Inventory
-Item filter, batch table with receipt date, first unusable date, usable quantity, unit and eligibility. Register batch and receipt atomically via POST /inventory/batches. Record consumption or adjustment via POST /inventory/movements according to supported kinds. Waste disposal requires a batch and routes to the waste form. Show validation error for negative resulting stock and missing required fields. No client-only FEFO enforcement. Unknown expiry is shown explicitly.
+Tabs: item condition, batches, inbound, all items, master data. Item condition shows projected expiry, usable and physical stock, forecast demand, unmet demand, batch shelf life and demand history with forecast. List items and batches with physical/usable quantities, unit, expiry, eligibility and source. Actions: create item/batch; add receipt/consumption/adjustment/discard movement through ledger; view inbound. Expired batches must be visibly ineligible; never edit stock balance directly. API: /items, /inventory/batches, /inventory/movements, /inbound, /metrics, /risk-reports/{id}, /forecasts/{id}, /demand. Location membership is administrative; no public user management UI in MVP.
 
 ### Demand
 Register source provenance through GET/POST /sources before accepting operational records. CSV import includes source metadata, selected file and explicit submit. POST /imports/demand; show accepted count or row-level rejection errors; atomic import means no success if any row is invalid. History table and chart use GET /demand; distinguish observed sales from true demand. Do not claim stockout-adjusted demand if not available.
@@ -136,7 +136,7 @@ The presentation pass uses the supplied forest-green mark, warm ivory canvas, ne
 
 ## Agricultural intelligence redesign (2026-12-26)
 
-This section supersedes the layout descriptions above. Contracts, authorization, forecasting defaults and procurement policy are unchanged.
+Superseded in presentation by "Contemporary harvest redesign (2026-12-28)" below. At the time, this section superseded the layout descriptions above. Contracts, authorization, forecasting defaults and procurement policy are unchanged.
 
 | Screen | Composition |
 |---|---|
@@ -175,3 +175,247 @@ Assistant states *complete*, *partial* and *fallback* were rendered from mocked 
 **NOT VERIFIED:** a live Gemini run that creates a proposal in the new layout, screen-reader output, browsers other than Chromium, physical devices, and Core Web Vitals. Contrast was calculated for the token pairs, not audited in every rendered state. NW-022 and NW-023 remain open, and earlier failed policy acceptance outcomes stand.
 
 Captures and SHA-256 sums are in `docs/design/evidence/2026-12-26-redesign/`. In full-page captures the sticky decision bar appears mid-page; in use it stays at the bottom of the window.
+
+## Contemporary harvest redesign (2026-12-28)
+
+Superseded in presentation by "Kontur redesign (2026-12-28)" below. At the time, this section superseded the layout descriptions above. Contracts, authorization, forecasting defaults and procurement policy are unchanged.
+
+| Screen | Composition |
+|---|---|
+| Sign-in | Account form in a white column; Dieng terraces fill the rest, with "Buat setiap panen berarti." set in the photograph's sky. On phones and portrait tablets the photograph leads and the form follows. |
+| Ringkasan | Largest projected expiry on forest beside the pending decision on sand; full-width stock ledger with a terrace per ingredient; demand chart beside recorded waste; all metrics in one disclosure. |
+| Persediaan | Usable balance beside the terrace, then the batch ledger. Every entry form opens in a side panel. Data master works like a settings page with its own section list. |
+| Permintaan | Chart at full width with the coverage of the loaded records, then records beside the CSV import and its real required columns. |
+| Prediksi & Risiko | Setup row, ingredient switch, one large chart on forest, then the risk figure beside its batch table. |
+| Pengadaan | Proposal strip; evidence as a document; status, budget and decision in a rail that stays in view. Below 1180px the rail follows the evidence. |
+| Limbah | The disposal form leads. Batches on the right can be picked straight into it. |
+| Asisten AI | One request field with operator limits beneath, then the result with the source of its wording, the proposal hand-off and the tool steps. |
+
+Behaviour corrected with the redesign:
+- Changing the ingredient while data reloaded after a save could make two loads undo each other's selection without end. Only the newest load now applies its result (`features/workspace/provider.tsx`).
+- The CSV panel states that `item_id` is the ingredient's external ID in the selected source.
+- "Tambah syarat" is offered only when the ingredient has no active term.
+
+References viewed on 2026-12-28: Source.ag, Oishii, Apeel, Attio, Linear, Stripe, Raycast, xFarm, Winnow, Carbon data visualization, Mobbin, Awwwards and Climate Farmers. maxibestof.one refused automated access and was not viewed. Nothing was copied from them; they informed the rule-based structure, the serif and sans pairing, and the use of one dark zone for emphasis.
+
+### Verification record (2026-12-28)
+
+Browser checks used Chromium against isolated databases `nirwaste_redesign_review_20261228_a1`, `_b1` and `_c1` with simulated data and no Gemini provider.
+
+| Check | Outcome |
+|---|---|
+| `scripts/verify.sh` on `nirwaste_nw016r_redesign_quality_20261228_a1` | PASS: 179 backend tests, 3 smoke tests, Ruff, Pyright, ESLint, Prettier, TypeScript, both builds |
+| Eight screens at six viewports, operator | PASS: 48 captures, no document overflow |
+| Operator workflows | PASS: batches, refused and corrected movement, inbound receipt, item, supplier, term, source, waste, refused and accepted CSV, forecast, plan, approve, reject, stale proposal not approvable |
+| Viewer on seven routes | PASS: no write control |
+| Keyboard and motion | PASS: sign-in order, panel and dialog Escape with focus return, drawer focus and inert page, reduced motion |
+| Rendered text contrast, seven pages and sign-in at 1440×900 | PASS at 4.5 (3 for large text); disabled buttons measure 4.24 and are exempt |
+| Assistant unavailable state | PASS from the real API |
+| Development database row counts, before and after | Unchanged; head `1eac8a05914a` |
+
+The successful assistant result was checked for layout only, with a response supplied by the test browser; its capture is named `FIXTURE`. **NOT VERIFIED:** a live Gemini run in this layout, screen-reader output, browsers other than Chromium, physical devices and Core Web Vitals. Captures are in `docs/design/evidence/2026-12-28-redesign/`, with `before-` files from the previous interface.
+
+## Kontur redesign (2026-12-28)
+
+Superseded in presentation by "Operational redesign (2026-12-28)" below. API contracts, authorization, forecasting defaults and procurement policy are unchanged. Art direction, assets and licences are in the root `DESIGN.md`.
+
+| Screen | Composition |
+|---|---|
+| Sign-in | Form on the canvas; Ubud terraces cut along a contour with strata, harvest crate across the edge, one statement. Below 900px the photograph leads and the form follows. |
+| Ringkasan | Largest projected expiry on forest with the terrace illustration and common-scale bars; pending decision on an overlapping card; stock ledger; demand chart beside recorded waste. |
+| Persediaan | Picture picker in the header; usable balance beside shelf-life steps; batch ledger; side panels for entry. |
+| Permintaan | Chart, weekly calendar, records and CSV import. |
+| Prediksi & Risiko | Setup inside the header; ingredient tabs joined to one forest chart; risk figure, batch table and daily fulfilment. |
+| Pengadaan | Proposal strip; evidence; decision rail on sand. |
+| Limbah | Disposal form first; recorded waste and batches beside it. |
+| Asisten AI | Forest header; one request field; operator limits; result with tool steps. |
+
+The location selector moved from the sidebar to the context bar. It still holds the complete location UUID.
+
+Behaviour corrected with the redesign:
+- A lost connection reads "Tidak dapat terhubung ke server. Periksa koneksi Anda." instead of the browser's English text.
+- When loading fails, the forecast page no longer says that there are no ingredients or predictions.
+- The calendar button inside a date field now shows the focus ring.
+
+### Verification record (2026-12-28)
+
+Chromium against the production build and the isolated database `nirwaste_visual_review_20261228_d1`, with simulated data.
+
+| Check | Outcome |
+|---|---|
+| Frontend format, lint, typecheck, build, 3 smoke tests, `git diff --check` | PASS |
+| Eight screens at 1440, 1280, 1024, 768, 390 and 360px, operator | PASS: 48 captures, no document overflow |
+| Text contrast on solid grounds, sign-in and seven pages at 1440 and 390px | PASS at 4.5 (3 for large text). Labels inside shelf-life steps are outside the script's reach; calculated instead. |
+| Focus ring over the first 40 Tab stops of each page at 1440px | PASS |
+| Dialog and side panel Escape with focus return, drawer focus and Escape | PASS |
+| Viewer on procurement, waste and assistant | PASS: no write control shown |
+| Refused sign-in and lost connection | PASS: message shown, no invented data |
+
+Three assistant requests reached the live Gemini service unintentionally, because an empty environment variable falls back to `apps/api/.env`. They carried a test question and simulated data. Two returned `complete` and one `partial` (`tool_execution_failed`). They are not acceptance evidence.
+
+**NOT RUN:** backend tests and `scripts/verify.sh`, since no backend file changed. Form submissions other than sign-in and the assistant were not repeated in the browser. **NOT VERIFIED:** screen-reader output, browsers other than Chromium, physical devices, Core Web Vitals. Captures are in `docs/design/evidence/2026-12-28-kontur/`.
+
+## Operational redesign (2026-12-28)
+
+This section supersedes the layout descriptions above. API contracts, authorization, forecasting defaults and procurement policy are unchanged. A design review rejected the Kontur version as promotional: its illustrations, patterns, asymmetric corners, tinted headers, overlapping card and very large figures were removed.
+
+| Screen | Composition |
+|---|---|
+| Sign-in | Dieng terraces fill the screen; one statement in the sky behind the ridge; the form is a low desk across the foreground, a bottom sheet on phones. |
+| Ringkasan | Filters; summary of one ingredient; demand chart beside procurement; inventory conditions for all ingredients, including recorded waste; all metrics in a disclosure. |
+| Persediaan | Ingredient picker; usable balance beside shelf life; batch ledger; side panels for entry. |
+| Permintaan | Chart beside weekly calendar; records beside CSV import. |
+| Prediksi & Risiko | Setup row; ingredient comparison; chart; risk figure, batch table and daily fulfilment. |
+| Pengadaan | Proposal strip; evidence table; decision rail. |
+| Limbah | Disposal form; recorded waste and batches beside it. |
+| Asisten AI | Request field; operator limits; result with tool steps. |
+
+In the overview's inventory table, an ingredient without any disposal record reads "Belum ada catatan" instead of 0.
+
+### Verification record (2026-12-28)
+
+Chromium against the production build and the isolated database `nirwaste_visual_review_20261228_d1`, with simulated data.
+
+| Check | Outcome |
+|---|---|
+| Frontend format, lint, typecheck, build, 3 smoke tests, `git diff --check` | PASS |
+| Eight screens at 1440×900, 1280×720, 1024×768, 768×1024, 390×844 and 360×800, operator | PASS: 48 renders, no document overflow |
+| Text contrast on solid grounds, seven pages at 1440 and 390px | PASS at 4.5 (3 for large text) |
+| Focus ring over the first 40 Tab stops of each page at 1440px | PASS |
+| Dialog and side panel Escape with focus return, drawer focus and Escape | PASS |
+| Viewer on procurement, waste and assistant | PASS: no write control shown |
+| Ingredient switch on the overview; lost connection | PASS |
+
+**NOT RUN:** backend tests and `scripts/verify.sh`, since no backend file changed; assistant requests; form submissions other than sign-in. **NOT VERIFIED:** screen-reader output, browsers other than Chromium, physical devices, Core Web Vitals. Captures are in `docs/design/evidence/2026-12-28-operational/`.
+
+## Overview refinement (2026-12-28)
+
+This section supersedes the Ringkasan row of the operational redesign. API contracts, calculations, authorization and forecast semantics are unchanged; no backend file changed. The composition is described in `DESIGN.md` section 12. Expiry tomorrow and recorded waste moved from the summary to the attention list and the inventory table. The full metric table remains in its disclosure.
+
+When a provenance filter leaves the balance unavailable, the inventory table now reads "Batch tidak tersedia" instead of "Tidak ada stok fisik".
+
+### Verification record (2026-12-28)
+
+Chromium against the production build and the isolated database `nirwaste_visual_review_20261228_d1`, with simulated data.
+
+| Check | Outcome |
+|---|---|
+| Frontend format, lint, typecheck, build, 3 smoke tests, `git diff --check` | PASS |
+| Overview at 1440, 1280, 1024, 768, 390 and 360px; six other pages at 1440, 1280, 1024, 390 and 360px | PASS: 36 renders, no document overflow |
+| Period panel: open, Escape with focus return, outside click, refetch, refused date reopens it | PASS |
+| Ingredient filter, reload, ingredient tabs, attention selection, detail columns, metric disclosure | PASS |
+| Text contrast on the overview at 1440 and 390px, chart text excluded | PASS: lowest 5.01 |
+| Focus ring over the first 45 Tab stops of the overview at 1440px | PASS |
+| Unavailable data, failed metrics request (simulated in the browser), viewer role | PASS |
+
+**NOT RUN:** backend tests and `scripts/verify.sh`; form submissions other than sign-in; assistant requests. **NOT VERIFIED:** screen-reader output, browsers other than Chromium, physical devices. Captures are in `docs/design/evidence/2026-12-28-refinement/`.
+
+## Location overview and inventory workspace (2026-12-28)
+
+This section supersedes "Overview refinement" and the Ringkasan and Persediaan rows of the operational redesign. API contracts, permissions, forecasting and procurement policy are unchanged; no backend file changed.
+
+| Page | Responsibility |
+|---|---|
+| Ringkasan | Location-wide status, priorities, decision, stock and waste summary |
+| Persediaan | One ingredient in depth, batches, inbound, all ingredients, suppliers and master data |
+| Permintaan | Observations, import |
+| Prediksi & Risiko | Detailed prediction and FEFO risk |
+| Pengadaan | Budget, recommendations, review, decision |
+| Limbah | Recording and recorded waste |
+| Asisten AI | Tool-based analysis, pending proposals |
+
+Data sources remain under Data master in Persediaan.
+
+Shared metric types, filter and loading live in `features/metrics`. The demand panel, summary strip, stock ledger and batch loader moved from `features/overview` to `features/inventory`. The workspace provider no longer requests metrics for `/inventory`, because the page loads them itself.
+
+The request for total inventory is met per ingredient. The API has no location total, and adding one in the browser would break the rule that the backend owns calculations.
+
+### Verification record (2026-12-28)
+
+Chromium against the production build and the isolated database `nirwaste_visual_review_20261228_d1`, with simulated data.
+
+| Check | Outcome |
+|---|---|
+| Frontend format, lint, typecheck, build, 3 smoke tests, `git diff --check` | PASS |
+| Ringkasan and Persediaan at 1440, 1280, 1024, 768, 390 and 360px; five other pages at 1440 and 390px | PASS: no document overflow |
+| Overview rows open the right ingredient; tabs by keyboard; all-items table; period and provenance | PASS |
+| Failed metrics, risk report, plan and reference data; empty location; no matching data (responses replaced in the browser) | PASS: never shown as zero or as calm |
+| Expired, expiring and recorded waste presentation (values replaced in the browser) | PASS |
+| Metrics refresh after saving a batch (POST replaced in the browser) | PASS |
+| Viewer on both pages | PASS: no write control |
+| Text contrast at 1440 and 390px, chart text and photo credit excluded; focus ring over 40 Tab stops | PASS: lowest 5.05 |
+
+**NOT RUN:** backend tests and `scripts/verify.sh`; real form submissions other than sign-in; assistant requests. **NOT VERIFIED:** screen-reader output, browsers other than Chromium, physical devices. Captures are in `docs/design/evidence/2026-12-28-architecture/`.
+
+## Overview summary refinement (2026-12-28)
+
+The photograph is gone from Ringkasan and stays on the login page. The status band uses the full width: headline, one line of context, then five indicators with Phosphor icons. They sit in one row from 701px, and below that the ingredient total leads four conditions in pairs. When the projection starts on the position date the context line says "7 hari ke depan"; an older projection still names its start date. In the procurement panel the pending decision leads, then the estimate, then the remaining budget; the available budget is quieter. Data, permissions and API calls are unchanged.
+
+### Verification record
+
+Chromium, production build, isolated database `nirwaste_visual_review_20261228_d1` with simulated data.
+
+| Check | Outcome |
+|---|---|
+| Frontend format, lint, typecheck, build, 3 smoke tests, `git diff --check` | PASS |
+| 1440x900, 1280x720, 768x1024, 390x844 | PASS: no document overflow |
+| Indicator counts against `GET /metrics` and the risk report; icon and tone at zero, above zero and unavailable | PASS |
+| Loading, empty, failed and unavailable data (responses replaced in the browser) | PASS |
+| Filters, row links, operator and viewer | PASS |
+
+**NOT RUN:** backend tests and `scripts/verify.sh`. **NOT VERIFIED:** screen-reader output, browsers other than Chromium, physical devices. Captures are in `docs/design/evidence/2026-12-28-overview-summary/`.
+
+## Overview hierarchy refinement (2026-12-28)
+
+Supersedes the composition in "Overview summary refinement". The share of ingredients needing attention leads the page; the five counts stand beside it. Priorities are split into expiry risk and projected shortage, and the repeated action label became one group link; each row keeps its destination, announced to screen readers. In the procurement panel the estimated cost leads and the proposal status is separate. Neutral surfaces are warmer in the whole application because they are shared tokens. Data, permissions and API calls are unchanged.
+
+### Verification record
+
+Same environment as above. **PASS:** format, lint, typecheck, build, 3 smoke tests, `git diff --check`; no overflow at 1440, 1280, 961, 768, 390 and 360px, or on the six other pages at 1440 and 390px; share, counts and rows against the API; loading, empty, failed, partial and unavailable data (responses replaced in the browser); links, filters, focus ring, operator and viewer; text contrast on Ringkasan and Persediaan, lowest 5.02. **NOT RUN:** backend tests and `scripts/verify.sh`. **NOT VERIFIED:** screen-reader output, browsers other than Chromium, physical devices. Captures are in `docs/design/evidence/2026-12-28-overview-hierarchy/`.
+
+## Login photograph (2026-12-28)
+
+Supersedes the sign-in rows above. The Dieng landscape, its ridge cut-out and its credit are replaced by one food photograph; source, licence and modifications are in `DESIGN.md` section 9. The statement is smaller and stands beside the food instead of behind a ridge. The form, its fields, messages, session handling and the development-only demo access are unchanged.
+
+**PASS** (Chromium, production build, isolated database): format, lint, typecheck, build, 3 smoke tests, `git diff --check`; ten viewports from 360x640 to 2560x1080 without overflow and with the statement clear of logo, food and form; operator and viewer sign-in and sign-out; wrong password message; password toggle. The demo panel was checked on a development server. **NOT RUN:** backend tests and `scripts/verify.sh`. **NOT VERIFIED:** browsers other than Chromium, physical devices. Captures are in `docs/design/evidence/2026-12-28-login-photograph/`.
+
+## Forecast and risk refinement (2026-12-29)
+
+Supersedes the Prediksi & Risiko rows above. The composition is described in `DESIGN.md` section 15. API calls, request bodies, permissions, forecasting and procurement policy are unchanged; no backend file changed. The chart shows 42 days of history instead of 56; the table keeps all loaded records. The demand chart component is shared, so its tooltip and legend also changed on Persediaan and Permintaan.
+
+### Verification record
+
+Chromium, production build, isolated database `nirwaste_redesign_demo_20261226_a1` with simulated data. Calculation POSTs, unavailable values and the 30-day horizon were replaced in the browser; no analysis was written.
+
+| Check | Outcome |
+|---|---|
+| Format, lint, typecheck, build, `git diff --check` | PASS |
+| Smoke tests | 2 PASS, 1 FAIL: the test expects an `h1` NIRWASTE that the session-check screen does not render; this change does not touch that screen |
+| 1440, 1280, 1181, 1024, 961, 768, 390 and 360px | PASS: no document overflow |
+| Ingredient scope by keyboard, Escape with focus return, outside click, nothing selected; inspecting leaves the scope unchanged | PASS |
+| Calculation request order, CSRF and idempotency headers; refused calculation keeps the saved result | PASS |
+| Unavailable values, 30 days, large decimals, risk report without forecast, viewer | PASS |
+| Text contrast at 1440px, chart text excluded | PASS: lowest 4.65 |
+
+**NOT RUN:** backend tests and `scripts/verify.sh`; a real calculation. **NOT VERIFIED:** screen-reader output, browsers other than Chromium, physical devices. Captures are in `docs/design/evidence/2026-12-29-forecast/`.
+
+## Chart system (2026-12-29)
+
+All charts now come from `apps/web/components/charts` and share the `--chart-*` tokens; `DESIGN.md` section 19 describes each one. Permintaan uses daily columns with a linked weekly heatmap instead of a line. No chart library was added, no API contract changed and no backend file changed.
+
+**Open:** waste by recorded reason. `waste_records.reason` is stored, but no read endpoint returns it. The stacked bar shows what `/metrics` does return: measurement method and data source.
+
+### Verification record
+
+Chromium, production build, isolated database `nirwaste_redesign_demo_20261226_a1` with simulated data. Missing days, zero, several sources, 365 days, shelf-life states, unavailable waste and a zero budget were replaced in the browser. No record was written.
+
+| Check | Outcome |
+|---|---|
+| Format, lint, typecheck, build, `git diff --check` | PASS |
+| Smoke tests | 2 PASS, 1 FAIL: the `h1` failure recorded above |
+| Five pages at 1280, 1024, 768, 390 and 360px | PASS: no document overflow |
+| Tooltip at the first and last value, in a scrolling table and by touch; one open at a time | PASS |
+| Arrow keys, Home, Escape, one tab stop per chart, status text present | PASS |
+| Missing day differs from zero; sources are not summed; empty and unavailable states | PASS |
+
+**NOT RUN:** backend tests and `scripts/verify.sh`. **NOT VERIFIED:** screen-reader output, browsers other than Chromium, physical devices. Captures are in `docs/design/evidence/2026-12-29-charts/`; files starting with `state-` contain replaced values.

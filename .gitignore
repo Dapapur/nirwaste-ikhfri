@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.py[cod]
+dist/
+/apps/api/.env
+# Restricted source datasets and derived subsets stay outside Git.
+/data/raw/
+/data/processed/

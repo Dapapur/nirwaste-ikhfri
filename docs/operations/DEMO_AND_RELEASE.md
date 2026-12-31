@@ -110,3 +110,35 @@ EVALUATION.md is authoritative for splits, baselines, metrics, paired seeds and 
 
 ## Handoff
 Extract the combined planning archive to the repository root (compare existing files first; preserve local edits). Read AGENTS.md and docs/planning/IMPLEMENTATION_PLAN.md. Execute NW-000 only as the first Codex task. Report findings to the owner, reconcile material contracts, and then authorize NW-001 if its prerequisites are satisfied. Never interpret the existence of documentation as proof of implementation or release readiness.
+
+## Reusable local demo
+
+Follow [Demo data](../../README.md#demo-data) for the guarded setup, public local-demo credentials, and commands. Both roles share **NIRWASTE Demo Kitchen** in the local `nirwaste_demo` database. Account labels identify the two roles in the login disclosure. The account model stores the email and location memberships. The provisioning option verifies the existing password, role, and sole membership before reuse. Conflicts stop setup and require review.
+
+Use the operator account to open the dashboard, check physical and usable stock, and inspect synthetic demand. Generate a seven-day forecast and risk report, then create a recommendation with a Rp500,000 budget, explicit item priority, and a 30 kg limit per ingredient. Create a pending proposal and review the evidence. Make a human decision only when demonstrating that step. Verify that the viewer can read the same evidence without decision or assistant execution controls. The seed does not add recorded waste. Its expiry-prone stock is input to a projection.
+
+### Retire demo access
+
+Stop the loopback demo services and remove the three demo-only variables from the private frontend configuration. Keep the database and its history offline. To invalidate the accounts before retaining or reusing this database, disable only the two demo users at this location. From the repository root on the local Compose instance:
+
+```sh
+docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U nirwaste -d nirwaste_demo <<'SQL'
+UPDATE users AS u
+SET disabled = TRUE
+FROM memberships AS m
+JOIN locations AS l ON l.id = m.location_id
+WHERE current_database() = 'nirwaste_demo'
+  AND u.id = m.user_id
+  AND l.name = 'NIRWASTE Demo Kitchen'
+  AND ((u.email = 'demo@nirwaste.com' AND m.role = 'operator')
+    OR (u.email = 'viewer@nirwaste.com' AND m.role = 'viewer'));
+SQL
+```
+
+The API rejects disabled users on sign-in and subsequent authenticated requests. A retired account is a provisioning conflict and is never silently re-enabled.
+
+### Verified local rehearsal
+
+On the 2026-12-28 Jakarta operational date, the isolated `nirwaste_demo` database at Alembic `1eac8a05914a` contained two Argon2id-backed accounts, one location, 600 synthetic demand rows, five items, five suppliers, five terms, five batches, and one confirmed inbound. A second setup pass preserved those counts. Conflicting account roles and the development database identity were rejected.
+
+Both browser logins succeeded. The operator generated saved forecast and FEFO risk evidence, a Rp480,000 plan within a Rp500,000 budget, and a pending proposal. Opening and cancelling the decision dialog left zero decisions. The viewer could read the same proposal and received HTTP 403 for snapshot creation, a proposal decision, and assistant execution. A production build served the login without the demo disclosure even with all three demo variables set.
